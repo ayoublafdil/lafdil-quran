@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1500">
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#071b2c"/><stop offset=".55" stop-color="#102c3c"/><stop offset="1" stop-color="#061725"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#d9b66b" stop-opacity=".28"/><stop offset="1" stop-color="#d9b66b" stop-opacity="0"/></radialGradient>
+ <pattern id="stars" width="110" height="110" patternUnits="userSpaceOnUse"><path d="M55 8v12m0 70v12M8 55h12m70 0h12M22 22l8 8m50 50 8 8m0-66-8 8m-50 50-8 8" stroke="#d8b66e" stroke-opacity=".28" stroke-width="1.5"/><circle cx="55" cy="55" r="2" fill="#f2d89a" fill-opacity=".5"/></pattern>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#e8ce91"/><stop offset="1" stop-color="#9a7134"/></linearGradient>
+</defs>
+<rect width="900" height="1500" fill="url(#bg)"/><rect width="900" height="1500" fill="url(#stars)"/><circle cx="690" cy="260" r="260" fill="url(#glow)"/>
+<circle cx="690" cy="245" r="76" fill="url(#gold)"/><circle cx="720" cy="218" r="72" fill="#0b2638"/>
+<g fill="none" stroke="#d6b56f" stroke-opacity=".55" stroke-width="3"><path d="M30 0V1500M870 0V1500"/><path d="M48 0V1500M852 0V1500" stroke-opacity=".22"/></g>
+<g fill="#0a2030" stroke="#c8a35e" stroke-width="4" stroke-opacity=".72">
+ <path d="M0 1180h900v320H0z"/>
+ <path d="M120 1180v-230q0-130 125-130t125 130v230z"/>
+ <path d="M430 1180V850q0-190 170-190t170 190v330z"/>
+ <path d="M0 1180V1030q0-110 90-110t90 110v150z"/>
+ <path d="M740 1180v-160q0-100 80-100t80 100v160z"/>
+</g>
+<g fill="url(#gold)" stroke="#8b672f" stroke-width="3">
+ <path d="M185 820l60-76 60 76z"/><path d="M535 660l65-90 65 90z"/>
+ <path d="M55 920l35-55 35 55z"/><path d="M785 920l35-55 35 55z"/>
+</g>
+<g fill="#091e2d" stroke="#c8a35e" stroke-width="3">
+ <path d="M210 1180v-130q0-65 35-65t35 65v130z"/><path d="M530 1180v-190q0-95 70-95t70 95v190z"/>
+ <path d="M30 1180v-100q0-50 30-50t30 50v100z"/><path d="M810 1180v-100q0-50 30-50t30 50v100z"/>
+</g>
+<path d="M0 1180Q225 1140 450 1180T900 1180" fill="none" stroke="#e0c17b" stroke-opacity=".6" stroke-width="3"/>
+<g fill="#d8b66e" opacity=".75"><circle cx="160" cy="310" r="3"/><circle cx="330" cy="190" r="2"/><circle cx="480" cy="390" r="3"/><circle cx="790" cy="500" r="2"/><circle cx="250" cy="580" r="2"/><circle cx="610" cy="90" r="2"/></g>
+<rect y="980" width="900" height="520" fill="url(#glow)" opacity=".22"/>
+</svg>
