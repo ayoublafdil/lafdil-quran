@@ -1,7 +1,7 @@
 const C='hifz-v5';
 const F=['./','index.html','mushaf.html','mushaf.css','mushaf.js','manifest.json','icon-192.png','icon-512.png'];
 const MUSHAF_HOST='cdn.quran.ws';
-const MUSHAF_PATH='/svg/pages/v1.1.1/hafs-kfqc/';
+const MUSHAF_PATH='/svg/pages/v2.0.0/hafs-kfqc-1441/';
 
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(C).then(cache=>cache.addAll(F)).then(()=>self.skipWaiting()));
