@@ -177,6 +177,40 @@ body.dark-mode .q,body.dark-mode .opt{background:var(--surface-soft);color:var(-
 .reading-back{margin-top:20px}
 @media(max-width:520px){.read-nav{top:4px;padding:9px}.read-nav .nav-tools{width:100%;flex-basis:100%}.reading-sheet{padding:14px 11px}.reading-verses{font-size:1.75rem;line-height:2.25}.reading-audio{width:calc(100% - 16px);padding:10px 12px}}
 
+
+/* Clear page-based navigation dashboard */
+.dashboard-head{text-align:center;margin:0 0 20px}
+.dashboard-mark{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 10px;border:1px solid #eadfc9;border-radius:19px;background:#fbf8f1;color:#ad8c50;font-size:2rem}
+.dashboard-title{margin:0!important;text-align:center}
+.dashboard-title:after{display:none!important}
+.dashboard-head>p{margin:6px 0 0}
+.daily-summary{display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:center;margin:18px 0 22px;padding:16px 18px;border:1px solid #e9e1d2;border-radius:17px;background:#fcfaf6}
+.summary-label,.summary-caption,.summary-foot{color:#77766f;font-size:.88rem}
+.summary-number{grid-column:2;grid-row:1/3;color:#9b793d;font-size:1.65rem}
+.summary-foot{grid-column:1/-1;padding-top:8px;border-top:1px solid #eee8dc}
+.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 22px}
+.feature-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;min-height:142px;margin:0;padding:17px 15px;text-align:right;white-space:normal;background:#fff;border:1px solid #e9e6df;border-radius:17px;box-shadow:0 4px 14px rgba(35,40,45,.035)}
+.feature-card:hover{background:#fcfaf6;border-color:#cbb98f}
+.feature-primary{background:#f8f5ed;border-color:#d9c79e}
+.feature-icon{font-size:1.5rem}
+.feature-name{font-size:1.04rem;color:var(--ink)}
+.feature-desc{font-size:.84rem;line-height:1.5;color:var(--muted);font-weight:400}
+.bottom-navigation{position:sticky;bottom:8px;z-index:10;display:flex;justify-content:space-around;gap:6px;margin:14px -4px 0;padding:9px 5px;background:rgba(255,253,250,.96);border:1px solid #e8dfce;border-radius:16px;box-shadow:0 7px 22px rgba(30,35,40,.09);backdrop-filter:blur(10px)}
+.bottom-nav-item{display:flex;flex:1;flex-direction:column;align-items:center;gap:2px;min-height:54px;margin:0;padding:5px 2px;border:0;background:transparent;font-size:.78rem}
+.bottom-nav-item span:first-child{font-size:1.2rem;color:#a88a52}
+.surah-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
+.surah-choice{margin:0;min-height:46px;padding:9px 10px;text-align:right;background:#fcfaf6;border-color:#ebe4d7}
+.dashboard-return{margin-top:14px}
+.progress-panel{padding:17px;border:1px solid var(--line);border-radius:17px;background:var(--surface-soft)}
+.progress-label{margin-top:14px;color:var(--muted);font-size:.9rem}
+.progress-value{display:block;color:#9b793d;font-size:1.5rem}
+.progress-row{display:flex;justify-content:space-between;gap:10px;margin-top:15px;font-size:.92rem}
+.progress-bar{height:7px;overflow:hidden;margin-top:7px;border-radius:9px;background:#e9e3d8}
+.progress-bar span{display:block;height:100%;border-radius:9px;background:#b99a5b}
+@media(max-width:420px){.feature-grid{gap:9px}.feature-card{min-height:132px;padding:13px 11px}.surah-list{grid-template-columns:1fr}}
+body.dark-mode .daily-summary,body.dark-mode .feature-card,body.dark-mode .bottom-navigation,body.dark-mode .surah-choice,body.dark-mode .progress-panel{background:var(--surface-soft);border-color:var(--line)}
+body.dark-mode .feature-primary{background:var(--gold-soft)}
+
 </style>
 </head>
 <body>
@@ -399,11 +433,74 @@ function challenges(){
 }
 const oldHome=home,oldEnd=end;
 home=function(){
-  oldHome();const sel=app.querySelector('select');
-  el('button','استمع للسورة','full').onclick=()=>listen(sel.value);
-  el('button','التفسير والفوائد','full').onclick=e=>tafsir(sel.value,e.target);
-  el('button','التحديات','full').onclick=challenges;
+  app.innerHTML='';
+  const head=el('section','','dashboard-head');
+  el('div','۞','dashboard-mark',head);
+  el('h1','رفيق حفظ القرآن','dashboard-title',head);
+  el('p','اقرأ، احفظ، راجع، وتابع إنجازك في مكان واحد.','',head);
+  const progress=el('section','','daily-summary');
+  el('div','رحلتك مع القرآن','summary-label',progress);
+  const bestCount=Object.keys(stats.best||{}).length;
+  const bestAvg=bestCount?Math.round(Object.values(stats.best).reduce((a,b)=>a+b,0)/bestCount):0;
+  el('strong',(stats.streak||0)+' يوم','summary-number',progress);
+  el('span','سلسلة الاستمرار','summary-caption',progress);
+  el('div','أفضل نتائجك '+bestAvg+'٪','summary-foot',progress);
+  const grid=el('section','','feature-grid');
+  const card=(symbol,title,desc,action,primary=false)=>{
+    const b=el('button','','feature-card'+(primary?' feature-primary':''),grid);
+    el('span',symbol,'feature-icon',b);
+    el('strong',title,'feature-name',b);
+    el('span',desc,'feature-desc',b);
+    b.onclick=action;
+  };
+  const choose=(title,action)=>{
+    app.innerHTML='';
+    el('h1',title);
+    el('p','اختر السورة التي تريد العمل عليها.');
+    const list=el('div','','surah-list');
+    NAMES.forEach((name,i)=>{
+      const key=Object.keys(all()).find(k=>parseInt(k)===i+1)||(i+1)+'|'+name;
+      const b=el('button',(i+1)+'. سورة '+name,'surah-choice',list);
+      b.onclick=async()=>{if(action==='review'){if(await ensure(key,b))review(key)}
+        else if(action==='read'){if(await ensure(key,b))openReading(key)}
+        else if(action==='listen')listen(key)
+        else if(action==='tafsir')tafsir(key,b)};
+    });
+    el('button','العودة للرئيسية','full dashboard-return').onclick=home;
+  };
+  card('✍️','اختبار الحفظ','اختبر حفظك بأسئلة متنوعة',()=>{oldHome();el('button','⌂ الرئيسية','full dashboard-return').onclick=home},true);
+  card('📖','قراءة المصحف','اقرأ السور واختر القارئ',()=>choose('قراءة المصحف','read'));
+  card('🔁','المراجعة','راجع الآيات من حفظك',()=>choose('مراجعة السور','review'));
+  card('🎧','الاستماع','استمع إلى تلاوات القراء',()=>choose('الاستماع للسور','listen'));
+  card('📚','التفسير والفوائد','اقرأ التفسير وسجّل فوائدك',()=>choose('التفسير والفوائد','tafsir'));
+  card('🏆','التحديات','تحديات يومية وتحدي الدقيقة',challenges);
+  card('📊','تقدمي','اطّلع على نتائجك وإنجازاتك',progressPage);
+  card('＋','إضافة سورة','أضف نص سورة إلى جهازك',add);
+  const nav=el('nav','','bottom-navigation');
+  [['⌂','الرئيسية',home],['✍','اختبار الحفظ',()=>{oldHome();el('button','⌂ الرئيسية','full dashboard-return').onclick=home}],['📊','التقدم',progressPage]].forEach(([ic,label,fn])=>{
+    const b=el('button','','bottom-nav-item',nav);el('span',ic,'',b);el('span',label,'',b);b.onclick=fn;
+  });
 };
+function progressPage(){
+  app.innerHTML='';
+  el('h1','لوحة التقدم');
+  el('p','ملخص إنجازاتك المسجلة على هذا الجهاز.');
+  const box=el('section','','progress-panel');
+  const points=stats.points||0, best=Object.entries(stats.best||{});
+  el('div','🔥 سلسلة الاستمرار','progress-label',box);
+  el('strong',(stats.streak||0)+' يوم','progress-value',box);
+  el('div','⭐ مجموع النقاط','progress-label',box);
+  el('strong',String(points),'progress-value',box);
+  el('div','📘 السور التي اختبرتها','progress-label',box);
+  el('strong',String(best.length),'progress-value',box);
+  best.sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>{
+    const row=el('div','','progress-row',box);
+    el('span','سورة '+nameOf(k),'',row);
+    el('strong',v+'٪','',row);
+    const bar=el('div','','progress-bar',row),fill=el('span','','',bar);fill.style.width=v+'%';
+  });
+  el('button','العودة للرئيسية','main full').onclick=home;
+}
 end=function(){stats.points=(stats.points||0)+S.res.filter(Boolean).length*10;oldEnd()};
 home();
 </script>
