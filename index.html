@@ -62,6 +62,32 @@ label{color:var(--muted)}
 hr{border:0;border-top:1px solid var(--line);margin:22px 0}
 @media(max-width:520px){body{padding:12px 9px 24px}main{min-height:calc(100vh - 36px);padding:23px 17px;border-radius:18px}button{min-height:48px}.q{padding:18px 12px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Polished home-screen hierarchy */
+main#app{max-width:760px;padding:clamp(24px,5vw,44px)}
+main#app h1{text-align:center;margin:8px 0 6px;letter-spacing:0}
+main#app h1:before{content:"۞";display:block;margin:0 auto 8px;color:var(--gold);font-size:1.45rem;font-weight:400}
+main#app h1:after{width:54px;margin:12px auto 18px;background:var(--gold)}
+main#app>p{text-align:center;margin:5px 0 16px}
+main#app>select{margin:10px 0 2px;min-height:54px;padding-inline:16px;background-color:var(--surface-soft);font-weight:700}
+main#app>button{width:100%;margin:9px 0 0;min-height:51px;border-radius:13px}
+main#app>button.main{margin-top:17px;background:#263241;color:#fff}
+main#app>button:not(.main){background:var(--surface);border-color:var(--line)}
+main#app>button:not(.main):hover{background:var(--gold-soft);border-color:var(--gold)}
+main#app>button:focus-visible,main#app>select:focus-visible{outline:3px solid rgba(168,138,82,.16);outline-offset:2px}
+main#app .q{background:var(--surface-soft);border-right:3px solid var(--gold);border-radius:14px}
+main#app .opt{background:var(--surface-soft);border-color:var(--line)}
+main#app .opt:hover{background:var(--gold-soft);border-color:var(--gold)}
+main#app .dots{direction:ltr}
+main#app audio{border-radius:12px}
+@media(min-width:600px){
+  main#app{padding:42px 54px}
+  main#app>select{max-width:100%}
+}
+@media(max-width:520px){
+  main#app{padding:25px 18px}
+  main#app h1{font-size:1.65rem}
+}
 </style>
 </head>
 <body>
