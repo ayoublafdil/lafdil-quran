@@ -11,18 +11,37 @@
 <main class="mushaf-shell">
  <div class="ornament">۞ ۞ ۞</div>
  <section class="page-content">
-  <header class="surah-heading"><span class="heading-flourish">۞</span><p class="eyebrow">القرآن الكريم</p><h1 id="surahName">جاري تحميل المصحف...</h1><p id="surahMeta" class="surah-meta">يرجى الانتظار</p><span class="heading-flourish">۞</span></header>
+  <header class="surah-heading">
+   <button id="surahOpen" class="surah-open" type="button" aria-haspopup="dialog" aria-controls="surahModal">
+    <span class="heading-flourish">۞</span><span class="eyebrow">القرآن الكريم · اضغط لاختيار السورة</span>
+    <h1 id="surahName">جاري تحميل المصحف...</h1><p id="surahMeta" class="surah-meta">يرجى الانتظار</p><span class="heading-flourish">⌄</span>
+   </button>
+  </header>
   <div id="basmala" class="basmala" hidden>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
   <article id="quranText" class="quran-text" aria-live="polite"><p class="loading-message">يتم تحميل نص القرآن الكريم بالرسم العثماني...</p></article>
   <p id="errorMessage" class="error-message" hidden>تعذر تحميل نص المصحف. تحقق من اتصال الإنترنت ثم أعد المحاولة.</p>
  </section>
  <div class="ornament">۞ ۞ ۞</div>
 </main>
-<button id="toolsToggle" class="tools-toggle" type="button" aria-label="إظهار أدوات القراءة" aria-expanded="false">☰</button>
+
+<!-- نافذة اختيار السورة: لا تشغل مساحة أثناء القراءة -->
+<div id="surahModal" class="modal-backdrop" hidden>
+ <section class="surah-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="dialog-head"><h2 id="modalTitle">اختر السورة</h2><button id="modalClose" class="close-button" type="button" aria-label="إغلاق">×</button></div>
+  <input id="surahSearch" class="surah-search" type="search" placeholder="ابحث باسم السورة أو رقمها..." autocomplete="off">
+  <div id="surahList" class="surah-list" role="listbox" aria-label="قائمة سور القرآن"></div>
+ </section>
+</div>
+
+<!-- أدوات صغيرة عائمة فقط -->
+<button id="toolsToggle" class="tools-toggle" type="button" aria-label="أدوات القراءة" aria-expanded="false">☰</button>
 <section id="toolsPanel" class="tools-panel" aria-label="أدوات القراءة" hidden>
  <div class="panel-title"><span>أدوات القراءة</span><button id="closeTools" type="button" aria-label="إغلاق">×</button></div>
- <label for="surahSelect">اختيار السورة</label><select id="surahSelect" disabled><option>تحميل السور...</option></select>
  <div class="font-controls"><span>حجم الخط</span><div><button id="fontDown" type="button" aria-label="تصغير الخط">−</button><output id="fontSizeValue">30</output><button id="fontUp" type="button" aria-label="تكبير الخط">+</button></div></div>
  <button id="themeToggle" class="theme-button" type="button">☾ الوضع الليلي</button>
 </section>
+<div class="mic-dock" aria-live="polite">
+ <span id="voiceStatus" class="voice-status">اضغط الميكروفون للمتابعة من أي موضع</span>
+ <button id="micButton" class="mic-button" type="button" aria-label="تشغيل المتابعة الصوتية" aria-pressed="false">🎙</button>
+</div>
 </body></html>
