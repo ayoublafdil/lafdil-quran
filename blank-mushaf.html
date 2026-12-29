@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FAF5E8">
+<title>المصحف الفارغ | التسميع والحفظ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Scheherazade+New:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#FAF5E8;--ink:#1A1A1A;--gold:#C5A059;--green:#1B4D3E;--red:#C92A2A;--muted:#786f5f}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#eee9df;color:#29271f;font-family:"Scheherazade New",serif}
+header{max-width:900px;margin:24px auto 12px;padding:0 16px;text-align:center}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);color:var(--green);margin:0}
+header p{font-size:1.15rem;margin:3px 0;color:var(--muted)}
+.toolbar{max-width:900px;margin:12px auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
+button{border:1px solid #d8c9a7;border-radius:12px;padding:10px 16px;background:#fffdf7;color:#264538;font:600 1.05rem "Scheherazade New",serif;cursor:pointer;box-shadow:0 2px 8px #34270d0c}
+button:hover{border-color:var(--gold);background:#fff9e9}
+button:focus-visible{outline:3px solid #c5a05966;outline-offset:2px}
+button.primary{background:var(--green);color:white;border-color:var(--green)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.mushaf{position:relative;max-width:780px;min-height:850px;margin:18px auto 115px;padding:22px;background:var(--paper);box-shadow:0 12px 38px #30251420}
+.frame{min-height:800px;border:3px double var(--gold);outline:1px solid var(--green);outline-offset:-9px;padding:22px 26px;position:relative}
+.frame:before,.frame:after{content:"۞";position:absolute;color:var(--gold);font-size:25px;background:var(--paper);padding:0 8px}
+.frame:before{top:-17px;left:50%;transform:translateX(-50%)}
+.frame:after{bottom:-17px;left:50%;transform:translateX(-50%)}
+.mushaf-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #c5a05980;padding:4px 0 14px;color:var(--green);font-size:1.2rem}
+.pill{border:1px solid #c5a05999;border-radius:20px;padding:2px 13px;background:#fffaf0}
+.basmala{text-align:center;font:1.7rem "Amiri Quran",serif;color:#4d503b;margin:22px 0 10px}
+.quran-lines{padding:8px 2px 35px;text-align:justify;text-align-last:center;line-height:2.65;font:clamp(1.55rem,4.1vw,2.15rem) "Amiri Quran",serif;color:var(--ink)}
+.ayah{display:inline}
+.word{display:inline-block;white-space:nowrap;opacity:0;transform:translateY(4px);transition:all .4s ease;margin-inline:1px}
+.word-revealed{opacity:1;transform:translateY(0);color:#1A1A1A}
+.word-error{opacity:1;transform:translateY(0);color:var(--red);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:7px;animation:softShake .42s ease}
+.word-hint{opacity:.65!important;transform:translateY(0)!important;text-decoration:underline dashed #b89a5d;text-underline-offset:8px;color:#8d7952!important}
+@keyframes softShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+.ayah-mark{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;width:1.55em;height:1.55em;margin:0 .2em;color:var(--green);font-size:.65em;border:1px double var(--gold);border-radius:50%;opacity:0;transition:opacity .4s ease}
+.ayah-mark.visible{opacity:1}
+.page-number{text-align:center;color:var(--green);font-size:1.05rem;margin-top:28px}
+.status{max-width:780px;margin:0 auto 18px;padding:0 16px;text-align:center;color:#665b48;font-size:1.1rem;min-height:30px}
+.mic-wrap{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:12px;padding:9px 14px;background:#fffdf2ed;border:1px solid #c5a05988;border-radius:50px;box-shadow:0 8px 28px #1d211b22}
+.mic{width:55px;height:55px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:white;border:0;font-size:1.5rem}
+.mic.listening{background:#a33a35;box-shadow:0 0 0 7px #c92a2a20}
+.waves{display:flex;gap:3px;align-items:center;height:25px}
+.waves i{display:block;width:3px;height:6px;background:var(--green);border-radius:5px}
+.listening .waves i{animation:wave .7s ease-in-out infinite alternate}
+.listening .waves i:nth-child(2n){animation-delay:.2s}.listening .waves i:nth-child(3n){animation-delay:.4s}
+@keyframes wave{to{height:22px}}
+@media(max-width:600px){header{margin-top:14px}.mushaf{margin:12px 8px 110px;padding:12px;min-height:760px}.frame{padding:17px 13px;min-height:730px}.mushaf-head{font-size:1rem}.quran-lines{line-height:2.55}.toolbar{gap:6px}.toolbar button{padding:8px 11px;font-size:.98rem}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>صفحة المصحف التفاعلية</h1><p>اقرأ من حفظك، وشاهد كلمات الصفحة تظهر مع التلاوة</p></header>
+<nav class="toolbar" aria-label="أدوات الصفحة">
+<button id="resetBtn" type="button">إعادة الصفحة</button>
+<button id="hintBtn" type="button">تلميح الكلمة التالية</button>
+<button id="demoBtn" class="primary" type="button">تجربة التلاوة الآلية</button>
+<button id="hintToggle" type="button" aria-pressed="true">إظهار التلميح: نعم</button>
+</nav>
+<div class="status" id="status" role="status" aria-live="polite">الصفحة فارغة. اضغط «ابدأ التلاوة» أو جرّب العرض الآلي.</div>
+<main class="mushaf" aria-label="صفحة مصحف للتسميع">
+<section class="frame">
+<div class="mushaf-head"><span class="pill">سورة الفاتحة</span><span class="pill">الجزء الأول</span></div>
+<div class="basmala" aria-hidden="true">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+<div class="quran-lines" id="quranPage">
+<span class="ayah" data-ayah="1"><span class="word">الْحَمْدُ</span> <span class="word">لِلَّهِ</span> <span class="word">رَبِّ</span> <span class="word">الْعَالَمِينَ</span><span class="ayah-mark">١</span></span>
+<span class="ayah" data-ayah="2"><span class="word">الرَّحْمَٰنِ</span> <span class="word">الرَّحِيمِ</span><span class="ayah-mark">٢</span></span>
+<span class="ayah" data-ayah="3"><span class="word">مَالِكِ</span> <span class="word">يَوْمِ</span> <span class="word">الدِّينِ</span><span class="ayah-mark">٣</span></span>
+<span class="ayah" data-ayah="4"><span class="word">إِيَّاكَ</span> <span class="word">نَعْبُدُ</span> <span class="word">وَإِيَّاكَ</span> <span class="word">نَسْتَعِينُ</span><span class="ayah-mark">٤</span></span>
+<span class="ayah" data-ayah="5"><span class="word">اهْدِنَا</span> <span class="word">الصِّرَاطَ</span> <span class="word">الْمُسْتَقِيمَ</span><span class="ayah-mark">٥</span></span>
+<span class="ayah" data-ayah="6"><span class="word">صِرَاطَ</span> <span class="word">الَّذِينَ</span> <span class="word">أَنْعَمْتَ</span> <span class="word">عَلَيْهِمْ</span> <span class="word">غَيْرِ</span> <span class="word">الْمَغْضُوبِ</span> <span class="word">عَلَيْهِمْ</span> <span class="word">وَلَا</span> <span class="word">الضَّالِّينَ</span><span class="ayah-mark">٦</span></span>
+</div>
+<div class="page-number">١</div>
+</section>
+</main>
+<div class="mic-wrap" id="micWrap">
+<button class="mic" id="micBtn" type="button" aria-label="ابدأ أو أوقف التلاوة">🎙</button>
+<span id="micLabel">ابدأ التلاوة</span><span class="waves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+</div>
+<script>
+(() => {
+  "use strict";
+  const words = [...document.querySelectorAll(".word")];
+  const statusEl = document.getElementById("status");
+  const micBtn = document.getElementById("micBtn");
+  const micWrap = document.getElementById("micWrap");
+  const micLabel = document.getElementById("micLabel");
+  const marks = [...document.querySelectorAll(".ayah-mark")];
+  let current = 0, recognition = null, listening = false, demoTimer = null, hintEnabled = true;
+
+  // Remove tashkeel and Quranic annotation signs for comparison only.
+  function normalizeArabic(value) {
+    return value.normalize("NFKC")
+      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
+      .replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+      .replace(/[ـ۞۩]/g, "").replace(/[^\u0621-\u064A\s]/g, "")
+      .replace(/\s+/g, " ").trim();
+  }
+  const expected = words.map(el => normalizeArabic(el.textContent));
+
+  function updateStatus(message) { statusEl.textContent = message; }
+  function clearHint() { words.forEach(w => w.classList.remove("word-hint")); }
+  function clearError() { words.forEach(w => w.classList.remove("word-error")); }
+  function showCompletedAyah(index) {
+    const ayah = words[index].closest(".ayah");
+    if (ayah && [...ayah.querySelectorAll(".word")].every(w => w.classList.contains("word-revealed"))) {
+      ayah.querySelector(".ayah-mark").classList.add("visible");
+    }
+  }
+  function revealNext() {
+    if (current >= words.length) return false;
+    clearHint(); clearError();
+    words[current].classList.add("word-revealed");
+    const doneIndex = current++;
+    showCompletedAyah(doneIndex);
+    if (current >= words.length) {
+      updateStatus("أحسنت! أتممت صفحة سورة الفاتحة.");
+      stopListening();
+      return false;
+    }
+    if (hintEnabled) words[current].classList.add("word-hint");
+    return true;
+  }
+  function resetPage() {
+    stopListening(); stopDemo(); current = 0;
+    words.forEach(w => w.classList.remove("word-revealed","word-error","word-hint"));
+    marks.forEach(m => m.classList.remove("visible"));
+    updateStatus("عادت الصفحة فارغة. ابدأ من أول كلمة.");
+  }
+  function hintNext() {
+    if (current >= words.length) return;
+    clearHint(); clearError();
+    words[current].classList.add("word-hint");
+    updateStatus("تلميح: الكلمة التالية محددة بخط متقطع.");
+  }
+  function processToken(token) {
+    if (current >= words.length) return;
+    const spoken = normalizeArabic(token);
+    if (!spoken) return;
+    const target = expected[current];
+    if (spoken === target) {
+      revealNext();
+      updateStatus("صحيح، تابع التلاوة.");
+    } else {
+      clearHint(); clearError();
+      words[current].classList.add("word-error");
+      updateStatus("لم تتطابق الكلمة بعد. أعد نطق الكلمة المطلوبة للمتابعة.");
+    }
+  }
+  function setListening(on) {
+    listening = on;
+    micBtn.classList.toggle("listening", on);
+    micWrap.classList.toggle("listening", on);
+    micLabel.textContent = on ? "جارٍ الاستماع… اضغط للإيقاف" : "ابدأ التلاوة";
+  }
+  function stopListening() {
+    if (recognition) { try { recognition.stop(); } catch (_) {} }
+    recognition = null; setListening(false);
+  }
+  function startListening() {
+    const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Speech) {
+      updateStatus("المتصفح لا يدعم التعرف الصوتي. جرّب Chrome أو استخدم العرض الآلي.");
+      return;
+    }
+    if (current >= words.length) resetPage();
+    recognition = new Speech();
+    recognition.lang = "ar-SA";
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    let lastFinal = "";
+    recognition.onstart = () => { setListening(true); updateStatus("استمع الآن… انطق الكلمات بالترتيب."); };
+    recognition.onresult = event => {
+      let finalText = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (event.results[i].isFinal) finalText += " " + event.results[i][0].transcript;
+      }
+      const cleaned = normalizeArabic(finalText);
+      if (!cleaned || cleaned === lastFinal) return;
+      const tokens = cleaned.split(" ");
+      const fresh = tokens.slice(lastFinal ? lastFinal.split(" ").length : 0);
+      lastFinal = cleaned;
+      fresh.forEach(processToken);
+    };
+    recognition.onerror = event => {
+      updateStatus("تعذر التعرف على الصوت (" + event.error + "). تحقق من إذن الميكروفون.");
+    };
+    recognition.onend = () => { if (listening) { try { recognition.start(); } catch (_) { setListening(false); } } };
+    try { recognition.start(); } catch (_) { updateStatus("لم نتمكن من تشغيل الميكروفون. حاول مرة أخرى."); }
+  }
+  function stopDemo() { if (demoTimer) clearInterval(demoTimer); demoTimer = null; }
+  function runDemo() {
+    stopListening(); stopDemo();
+    if (current >= words.length) resetPage();
+    updateStatus("عرض تجريبي: تظهر الكلمات واحدة تلو الأخرى.");
+    demoTimer = setInterval(() => {
+      if (!revealNext()) stopDemo();
+    }, 650);
+  }
+
+  document.getElementById("resetBtn").addEventListener("click", resetPage);
+  document.getElementById("hintBtn").addEventListener("click", hintNext);
+  document.getElementById("demoBtn").addEventListener("click", runDemo);
+  document.getElementById("hintToggle").addEventListener("click", event => {
+    hintEnabled = !hintEnabled;
+    event.currentTarget.textContent = "إظهار التلميح: " + (hintEnabled ? "نعم" : "لا");
+    event.currentTarget.setAttribute("aria-pressed", String(hintEnabled));
+    if (!hintEnabled) clearHint();
+    else if (current < words.length) words[current].classList.add("word-hint");
+  });
+  micBtn.addEventListener("click", () => listening ? stopListening() : startListening());
+  window.addEventListener("beforeunload", () => { stopListening(); stopDemo(); });
+})();
+</script>
+</body>
+</html>
