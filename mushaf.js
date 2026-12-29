@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id), digits="٠١٢٣٤٥٦٧٨٩";
 const shell=document.querySelector(".mushaf-shell");
 let surahs=[],active=null,flat=[],cursor=0,fontSize=30;
 let recognition=null,wanted=false,restartTimer=null,finalResultIndex=0,lastInterim="";
-let indexedStarts=[],voiceMode=false,lastSwitchAt=0;
+let indexedStarts=[],voiceLocated=false,lastSwitchAt=0;
 
 function normalize(text){
  return (text||"").normalize("NFKC")
@@ -130,9 +130,14 @@ function findNext(token){
 function setVoiceStatus(message){$("voiceStatus").textContent=message;}
 function processTokens(tokens){
  if(!tokens.length)return;
- if(!active){
+ // عند تشغيل الميكروفون نعيد تحديد موضع البداية من القرآن كله، حتى لو كانت سورة الفاتحة ظاهرة افتراضياً.
+ if(!voiceLocated){
   const found=locateBeginning(tokens);
-  if(found){setSurah(found.surah,found.ayah,0);for(let i=0;i<found.matched;i++)findNext(tokens[i]);setVoiceStatus("تم تحديد "+found.surah.name+" تلقائياً");}
+  if(found){
+   setSurah(found.surah,found.ayah,0);voiceLocated=true;
+   for(let i=0;i<found.matched;i++)findNext(tokens[i]);
+   setVoiceStatus("تم تحديد سورة "+found.surah.name+" وموضع القراءة تلقائياً");
+  }
   return;
  }
  const switchCandidate=locateNewSurah(tokens.slice(-4));
@@ -168,6 +173,7 @@ function processRecognitionEvent(event){
  }
 }
 function startMic(){
+ voiceLocated=false;lastSwitchAt=0;
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!Speech){setVoiceStatus("المتصفح لا يدعم التعرف الصوتي؛ جرّب Chrome.");return;}
  wanted=true;$("micButton").classList.add("on");$("micButton").setAttribute("aria-pressed","true");setVoiceStatus("أستمع… ابدأ من أي آية دون اختيار سورة");
