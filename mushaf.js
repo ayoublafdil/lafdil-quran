@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const TOTAL = 604;
-  const PAGE_URL = page => "https://cdn.quran.ws/svg/pages/v1.1.1/hafs-kfqc/" + String(page).padStart(3,"0") + ".svg";
+  const PAGE_URL = page => "https://cdn.quran.ws/svg/pages/v2.0.0/hafs-kfqc-1441/" + String(page).padStart(3,"0") + ".svg";
   const $ = id => document.getElementById(id);
   const digits = "٠١٢٣٤٥٦٧٨٩";
   let currentPage = 1;
