@@ -146,6 +146,37 @@ main#app input:focus,main#app textarea:focus,main#app select:focus{
  main#app>button{min-height:51px}
 }
 
+
+/* ===== Reading mode: warm Mushaf paper ===== */
+:root{color-scheme:light;--bg:#FAF6EE;--surface:#FFFDFA;--surface-soft:#F4EFE5;--ink:#1F2421;--muted:#77766F;--gold:#C5A059;--gold-soft:rgba(197,160,89,.12);--line:#E8DFCE;--shadow:0 12px 35px rgba(40,35,25,.07)}
+:root,html,body{background:var(--bg)!important;color:var(--ink)}
+body{font-family:Tajawal,system-ui,sans-serif}
+main#app{background:var(--surface)!important;color:var(--ink)!important}
+.dark-mode{color-scheme:dark;--bg:#121619;--surface:#1B2226;--surface-soft:#222B30;--ink:#E0DDD5;--muted:#A7A69E;--gold:#C6A96B;--gold-soft:rgba(198,169,107,.13);--line:#303A3F;--shadow:0 12px 35px rgba(0,0,0,.2)}
+body.dark-mode,html:has(body.dark-mode){background:var(--bg)!important;color:var(--ink)}
+body.dark-mode main#app{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)}
+body.dark-mode button,body.dark-mode select,body.dark-mode input,body.dark-mode textarea{background:var(--surface-soft);color:var(--ink);border-color:var(--line)}
+body.dark-mode .q,body.dark-mode .opt{background:var(--surface-soft);color:var(--ink);border-color:var(--line)}
+.read-nav{position:sticky;top:8px;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 auto 20px;padding:12px 14px;background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+.read-nav .nav-tools{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.read-nav select{flex:1;min-width:0;margin:0;background:var(--surface-soft);color:var(--ink)}
+.read-nav button{margin:0;min-height:42px;padding:8px 12px;background:var(--surface);color:var(--ink);border-color:var(--line)}
+.reading-sheet{max-width:800px;margin:0 auto;padding:clamp(14px,3vw,30px);background:var(--surface);border:1px solid var(--line);border-radius:20px}
+.surah-banner{position:relative;margin:4px 0 24px;padding:24px 16px;text-align:center;background:var(--surface-soft);border:1px solid var(--gold);border-radius:15px;outline:1px solid var(--gold-soft);outline-offset:-6px}
+.surah-banner h2{margin:0;color:var(--ink);font-family:"Amiri Quran",serif;font-size:clamp(1.8rem,5vw,2.5rem)}
+.surah-banner p{margin:5px 0 0;color:var(--muted);font-size:.9rem}
+.reading-verses{font-family:"Amiri Quran","Amiri",serif;font-size:clamp(1.75rem,4.5vw,2.15rem);line-height:2.45;text-align:justify;text-align-last:center;word-spacing:2px}
+.read-ayah{display:inline;border-radius:7px;padding:2px 1px;cursor:pointer;transition:background .18s}
+.read-ayah.active-ayah{background:var(--gold-soft);box-shadow:inset 0 -2px var(--gold)}
+.ayah-number{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;margin:0 5px;color:var(--gold);font-size:.85rem;line-height:1;border:1px solid var(--gold);border-radius:50%;vertical-align:middle}
+.reading-audio{position:fixed;z-index:40;right:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(50%);width:min(94%,760px);padding:12px 15px;background:var(--surface);border:1px solid var(--line);border-radius:17px;box-shadow:0 10px 35px rgba(0,0,0,.16)}
+.reading-audio .audio-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.reading-audio select{flex:1;min-width:140px;margin:0}
+.reading-audio audio{width:100%;margin:9px 0 0;accent-color:var(--gold)}
+.reading-audio .audio-caption{margin:0;color:var(--muted);font-size:.85rem}
+.reading-back{margin-top:20px}
+@media(max-width:520px){.read-nav{top:4px;padding:9px}.read-nav .nav-tools{width:100%;flex-basis:100%}.reading-sheet{padding:14px 11px}.reading-verses{font-size:1.75rem;line-height:2.25}.reading-audio{width:calc(100% - 16px);padding:10px 12px}}
+
 </style>
 </head>
 <body>
@@ -376,5 +407,91 @@ home=function(){
 end=function(){stats.points=(stats.points||0)+S.res.filter(Boolean).length*10;oldEnd()};
 home();
 </script>
+
+<script>
+/* Reading experience: separate from the existing quiz/review flows. */
+(function(){
+  let readingAudio=null, readingReciters=null;
+  const savedTheme=()=>{try{return localStorage.getItem('quran-theme')||'light'}catch(e){return'light'}};
+  function applyTheme(mode){
+    document.body.classList.toggle('dark-mode',mode==='dark');
+    try{localStorage.setItem('quran-theme',mode)}catch(e){}
+  }
+  applyTheme(savedTheme());
+
+  const previousHome=home;
+  home=function(){
+    previousHome();
+    const selector=app.querySelector('select');
+    if(!selector)return;
+    const b=el('button','📖 قراءة المصحف','full');
+    b.onclick=async()=>{if(await ensure(selector.value,b))openReading(selector.value)};
+  };
+
+  function openReading(key){
+    const verses=all()[key].split('|');
+    app.innerHTML='';
+    const nav=el('div','','read-nav');
+    const tools=el('div','','nav-tools',nav);
+    const picker=el('select','', '',tools);
+    picker.setAttribute('aria-label','اختر السورة');
+    NAMES.forEach((name,i)=>{
+      const found=Object.keys(all()).find(k=>parseInt(k)===i+1)||(i+1)+'|'+name;
+      picker.add(new Option((i+1)+'. '+found.split('|')[1],found));
+    });
+    picker.value=key;
+    picker.onchange=async()=>{const target=picker.value;if(await ensure(target,picker))openReading(target)};
+    const theme=el('button',document.body.classList.contains('dark-mode')?'☀️ نهاري':'🌙 ليلي','',nav);
+    theme.type='button';
+    theme.onclick=()=>{const next=document.body.classList.contains('dark-mode')?'light':'dark';applyTheme(next);theme.textContent=next==='dark'?'☀️ نهاري':'🌙 ليلي'};
+    const sheet=el('section','','reading-sheet');
+    const banner=el('header','','surah-banner',sheet);
+    el('h2','سورة '+nameOf(key),'',banner);
+    el('p',verses.length+' آية • قراءة المصحف','',banner);
+    const text=el('div','','reading-verses',sheet);
+    verses.forEach((verse,index)=>{
+      const span=el('span',verse,'read-ayah',text);
+      span.setAttribute('role','button');
+      span.setAttribute('tabindex','0');
+      span.setAttribute('aria-label','الآية '+(index+1));
+      const activate=()=>{
+        text.querySelectorAll('.active-ayah').forEach(x=>x.classList.remove('active-ayah'));
+        span.classList.add('active-ayah');
+      };
+      span.onclick=activate;
+      span.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate()}};
+      const marker=el('span','۞ '+(index+1)+' ۞','ayah-number',text);
+      marker.setAttribute('aria-label','نهاية الآية '+(index+1));
+    });
+    const audioBox=el('section','','reading-audio');
+    const row=el('div','','audio-row',audioBox);
+    const label=el('p','التلاوة الصوتية','audio-caption',row);
+    const reciter=el('select','','',row);
+    reciter.add(new Option('جارٍ تحميل القراء...',''));
+    const audio=el('audio','','',audioBox);audio.controls=true;audio.preload='none';
+    audio.setAttribute('aria-label','مشغل تلاوة السورة');
+    readingAudio=audio;
+    const backButton=el('button','العودة إلى الاختبارات','full reading-back',sheet);
+    backButton.onclick=home;
+    loadReciters(parseInt(key),reciter,audio);
+  }
+
+  async function loadReciters(surah,select,audio){
+    try{
+      readingReciters=readingReciters||(await J('https://mp3quran.net/api/v3/reciters?language=ar')).reciters;
+      select.innerHTML='';
+      const available=[];
+      readingReciters.forEach(r=>(r.moshaf||[]).forEach(m=>{
+        if((m.surah_list||'').split(',').includes(String(surah)))available.push({name:r.name+' — '+m.name,server:m.server});
+      }));
+      available.forEach(item=>select.add(new Option(item.name,item.server)));
+      if(!available.length){select.add(new Option('لا تتوفر تلاوة لهذه السورة',''));return}
+      const setSource=()=>{audio.pause();audio.src=select.value+String(surah).padStart(3,'0')+'.mp3';audio.load()};
+      select.onchange=setSource;setSource();
+    }catch(e){select.innerHTML='';select.add(new Option('تعذر تحميل القراء؛ تحقق من الإنترنت',''))}
+  }
+})();
+</script>
+
 </body>
 </html>
