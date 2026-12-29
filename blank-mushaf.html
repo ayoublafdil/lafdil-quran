@@ -171,7 +171,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
     recognition.lang = "ar-SA";
     recognition.continuous = true;
     recognition.interimResults = true;
-    let lastFinal = "";
     recognition.onstart = () => { setListening(true); updateStatus("استمع الآن… انطق الكلمات بالترتيب."); };
     recognition.onresult = event => {
       let finalText = "";
@@ -179,11 +178,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
         if (event.results[i].isFinal) finalText += " " + event.results[i][0].transcript;
       }
       const cleaned = normalizeArabic(finalText);
-      if (!cleaned || cleaned === lastFinal) return;
-      const tokens = cleaned.split(" ");
-      const fresh = tokens.slice(lastFinal ? lastFinal.split(" ").length : 0);
-      lastFinal = cleaned;
-      fresh.forEach(processToken);
+      if (!cleaned) return;
+      cleaned.split(" ").forEach(processToken);
     };
     recognition.onerror = event => {
       updateStatus("تعذر التعرف على الصوت (" + event.error + "). تحقق من إذن الميكروفون.");
