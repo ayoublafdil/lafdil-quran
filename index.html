@@ -233,6 +233,24 @@ body.dark-mode .feature-primary{background:var(--gold-soft)}
 body.dark-mode .recite-target,body.dark-mode .recite-heard{background:var(--surface-soft);border-color:var(--line)}
 @media(max-width:400px){.recite-controls{grid-template-columns:1fr}.recite-controls .main{grid-column:auto}}
 
+
+/* Immediate quiz answer feedback and scoring */
+.answer-feedback{display:block;margin:14px 0;padding:15px;border:2px solid;border-radius:15px;line-height:1.65}
+.answer-correct{background:#e8f7ec!important;border-color:#27964c!important;color:#145b2c!important}
+.answer-wrong{background:#fff0ef!important;border-color:#d7473f!important;color:#8d211c!important}
+.answer-feedback-title{display:block;font-size:1.08rem;font-weight:800}
+.answer-points{margin-top:5px;font-weight:800}
+.answer-total{margin-top:5px;font-size:.9rem}
+.answer-correct-label{margin-top:10px;font-weight:700}
+.answer-correct-text{margin-top:5px;padding:10px;border-radius:9px;background:#d5f0dc;color:#145b2c;font-size:1.12rem;line-height:2}
+.opt.ok{background:#d8f2df!important;border:2px solid #23934a!important;color:#145b2c!important;opacity:1!important}
+.opt.no{background:#ffe1df!important;border:2px solid #d7473f!important;color:#8d211c!important;opacity:1!important}
+body.dark-mode .answer-correct{background:#173d27!important;color:#d7f8df!important}
+body.dark-mode .answer-wrong{background:#4a211f!important;color:#ffe1df!important}
+body.dark-mode .answer-correct-text{background:#205333;color:#e5ffeb}
+body.dark-mode .opt.ok{background:#205333!important;color:#e5ffeb!important}
+body.dark-mode .opt.no{background:#5a2825!important;color:#ffe9e7!important}
+
 </style>
 </head>
 <body>
@@ -344,11 +362,22 @@ function choices(answer,pool){
   });
 }
 function done(good){
-  const {i}=S.qs[S.n];
+  const {i,type}=S.qs[S.n];
   S.res.push(good);if(!good)S.wrong.push(i);
-  el('p',good?'أحسنت، إجابة صحيحة.':'إجابة غير صحيحة. الصواب:');
-  if(!good)el('div',S.v[i+(S.qs[S.n].type==='next'?1:0)],'q');
-  el('button',S.n+1<S.qs.length?'السؤال التالي':'عرض النتيجة','main full').onclick=()=>{S.n++;S.n<S.qs.length?ask():end()};
+  if(good){
+    stats.points=(stats.points||0)+10;
+    save();
+  }
+  const feedback=el('section','','answer-feedback '+(good?'answer-correct':'answer-wrong'));
+  el('strong',good?'✓ أحسنت! تابع يا أيوب':'✕ ليست صحيحة، حاول أن تتعلم منها', 'answer-feedback-title',feedback);
+  el('div',good?'+10 نقاط ⭐':'لم تُضف نقاط هذه المرة', 'answer-points',feedback);
+  const total=el('div','مجموع نقاطك: '+(stats.points||0),'answer-total',feedback);
+  if(!good){
+    el('div','الإجابة الصحيحة:','answer-correct-label',feedback);
+    el('div',S.v[i+(type==='next'?1:0)],'answer-correct-text',feedback);
+  }
+  const next=el('button',S.n+1<S.qs.length?'السؤال التالي ←':'عرض النتيجة','main full');
+  next.onclick=()=>{S.n++;S.n<S.qs.length?ask():end()};
 }
 function ask(){
   app.innerHTML='';
@@ -434,12 +463,23 @@ function speed(){
     box.innerHTML='';const k=mix(Object.keys(all()))[0],v=all()[k].split('|'),i=Math.random()*(v.length-1)|0;
     el('p','سورة '+nameOf(k)+': ما بعد الآية '+(i+1)+'؟','',box);el('div',v[i],'q',box);
     const others=mix([...new Set(Object.values(all()).join('|').split('|'))].filter(x=>x!==v[i+1])).slice(0,2);
-    mix([v[i+1],...others]).forEach(c=>el('button',c,'opt',box).onclick=()=>{if(c===v[i+1])score++;else left=Math.max(0,left-5);show();next()});
+    const answer=v[i+1],buttons=[];
+    mix([answer,...others]).forEach(choice=>{
+      const b=el('button',choice,'opt',box);buttons.push(b);
+      b.onclick=()=>{
+        buttons.forEach(x=>{x.disabled=true;if(x.textContent===answer)x.classList.add('ok')});
+        const good=choice===answer;
+        if(good){score++;stats.points=(stats.points||0)+10;save();el('p','✓ أحسنت! تابع يا أيوب — +10 نقاط ⭐','answer-feedback answer-correct',box)}
+        else{left=Math.max(0,left-5);b.classList.add('no');el('p','✕ إجابة خاطئة. الإجابة الصحيحة باللون الأخضر.','answer-feedback answer-wrong',box)}
+        show();
+        setTimeout(()=>{if(left>0&&info.isConnected)next()},850);
+      };
+    });
   };
   show();next();
   const t=setInterval(()=>{
     if(!info.isConnected)return clearInterval(t);
-    if(--left<=0){clearInterval(t);left=0;stats.speed=Math.max(stats.speed||0,score);stats.points=(stats.points||0)+score*10;save();box.innerHTML='';el('p','انتهى الوقت. أفضل رقم لك: '+stats.speed,'q',box)}
+    if(--left<=0){clearInterval(t);left=0;stats.speed=Math.max(stats.speed||0,score);save();box.innerHTML='';el('p','انتهى الوقت. أفضل رقم لك: '+stats.speed,'q',box)}
     show();
   },1000);
 }
@@ -525,7 +565,7 @@ function progressPage(){
   });
   el('button','العودة للرئيسية','main full').onclick=home;
 }
-end=function(){stats.points=(stats.points||0)+S.res.filter(Boolean).length*10;oldEnd()};
+end=function(){oldEnd()};
 home();
 </script>
 
