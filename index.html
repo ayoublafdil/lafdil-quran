@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>اختبار حفظ القرآن</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#b68a32">
+<meta name="theme-color" content="#ffffff">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="تطبيق لاختبار حفظ القرآن الكريم. تختار السورة ثم تكمل الآية التالية أو الكلمة الناقصة أو ترتب كلمات الآية. يمكن إضافة سور أخرى.">
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
@@ -81,6 +81,71 @@ main#app audio{border-radius:12px}
 :root,html,body{color-scheme:light !important;background:#ffffff !important}
 body{background:#ffffff !important;color:#202631 !important}
 main#app{background:#ffffff !important;color:#202631 !important}
+
+/* Refined Quran-app interface: calm, spacious, and readable */
+body{padding-top:clamp(16px,4vh,34px);background:#fff}
+main#app{
+  max-width:780px;min-height:76vh;margin-inline:auto;
+  padding:clamp(22px,5vw,48px);
+  border:1px solid #edf0f3;border-radius:26px;
+  box-shadow:0 18px 55px rgba(28,38,52,.055);
+}
+main#app h1{font-size:clamp(1.65rem,5vw,2.15rem);font-weight:800;letter-spacing:-.3px}
+main#app h1:before{
+  width:54px;height:54px;display:grid;place-items:center;
+  border:1px solid #eee7d9;border-radius:18px;
+  background:#fbfaf7;color:#a88a52;font-size:1.55rem;
+}
+main#app h1:after{height:3px;width:46px;border-radius:8px}
+main#app>p{max-width:560px;margin:8px auto 18px;color:#737b87}
+main#app>select{
+  min-height:56px;margin-top:14px;padding:13px 16px;
+  border:1px solid #e6e9ee;border-radius:15px;
+  background:#fafbfc;color:#29313d;font-weight:700;
+}
+main#app>select:hover{border-color:#c8b58e}
+main#app>button{
+  min-height:52px;margin-top:11px;padding:13px 18px;
+  border-radius:15px;font-size:1rem;
+  box-shadow:0 2px 7px rgba(30,42,58,.025);
+}
+main#app>button.main{
+  min-height:56px;background:#283443;border-color:#283443;
+  box-shadow:0 7px 18px rgba(40,52,67,.13);
+}
+main#app>button.main:hover{background:#354456}
+main#app>button:not(.main){background:#fff;border-color:#e9ecf0}
+main#app>button:not(.main):hover{background:#faf9f6;border-color:#c9b58d}
+main#app .q{
+  margin:22px 0;padding:clamp(20px,4vw,30px);
+  border:1px solid #eceef2;border-right:4px solid #b49a68;
+  border-radius:18px;background:#fbfbfa;
+  color:#252d38;font-size:clamp(1.65rem,5vw,2.15rem);
+  line-height:2.15;
+}
+main#app .opt{
+  min-height:54px;margin-top:11px;padding:13px 17px;
+  border:1px solid #e9ecf0;border-radius:15px;
+  background:#fbfcfd;color:#29313d;
+}
+main#app .opt:hover{background:#f8f7f3;border-color:#c7b48d}
+main#app .w{border:1px solid #e9ecf0;background:#fbfcfd}
+main#app .dots{gap:7px;margin:18px 0 24px}
+main#app .dots i{height:5px;background:#e9edf1}
+main#app audio{border:1px solid #eceef1;background:#fafafa;padding:7px}
+main#app details.opt{padding:14px 16px;text-align:right}
+main#app summary{cursor:pointer;color:#303946}
+main#app input,main#app textarea{border-radius:14px;border-color:#e6e9ee;background:#fcfcfd;padding:14px}
+main#app input:focus,main#app textarea:focus,main#app select:focus{
+  border-color:#b49a68;box-shadow:0 0 0 4px rgba(180,154,104,.11)
+}
+@media(max-width:520px){
+ body{padding:10px 8px 20px}
+ main#app{min-height:calc(100vh - 30px);padding:23px 16px;border-radius:21px}
+ main#app h1:before{width:48px;height:48px;border-radius:16px}
+ main#app>button{min-height:51px}
+}
+
 </style>
 </head>
 <body>
