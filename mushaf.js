@@ -122,5 +122,5 @@
   if (!Number.isInteger(initial) || initial < 1 || initial > TOTAL) {
     try { initial = Number(localStorage.getItem("lafdil-mushaf-last-page")) || 1; } catch (_) { initial = 1; }
   }
-  loadPage(initial, false);
+  loadPage(initial);
 })();
