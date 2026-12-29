@@ -1,4 +1,51 @@
-const C='hifz-v3',F=['./','index.html','manifest.json','icon-192.png','icon-512.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F))));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||e.request.url.endsWith('.mp3'))return;
-e.respondWith(fetch(e.request).then(n=>{const copy=n.clone();caches.open(C).then(c=>c.put(e.request,copy));return n}).catch(()=>caches.match(e.request)))});
+const C='hifz-v5';
+const F=['./','index.html','mushaf.html','mushaf.css','mushaf.js','manifest.json','icon-192.png','icon-512.png'];
+const MUSHAF_HOST='cdn.quran.ws';
+const MUSHAF_PATH='/svg/pages/v2.0.0/hafs-kfqc-1441/';
+
+self.addEventListener('install',event=>{
+  event.waitUntil(caches.open(C).then(cache=>cache.addAll(F)).then(()=>self.skipWaiting()));
+});
+
+self.addEventListener('activate',event=>{
+  event.waitUntil(
+    caches.keys()
+      .then(keys=>Promise.all(keys.filter(key=>key.startsWith('hifz-')&&key!==C).map(key=>caches.delete(key))))
+      .then(()=>self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch',event=>{
+  const request=event.request;
+  if(request.method!=='GET') return;
+
+  const url=new URL(request.url);
+  if(url.hostname===MUSHAF_HOST && url.pathname.startsWith(MUSHAF_PATH) && url.pathname.endsWith('.svg')){
+    event.respondWith((async()=>{
+      const cache=await caches.open(C);
+      const cached=await cache.match(request);
+      if(cached) return cached;
+      try{
+        const response=await fetch(request);
+        if(response.ok || response.type==='opaque') await cache.put(request,response.clone());
+        return response;
+      }catch(error){
+        return cached || new Response('هذه الصفحة غير متاحة دون اتصال. افتحها مرة واحدة أثناء الاتصال بالإنترنت.',{
+          status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}
+        });
+      }
+    })());
+    return;
+  }
+
+  if(url.origin!==self.location.origin || request.destination==='audio') return;
+  event.respondWith(
+    fetch(request).then(response=>{
+      if(response.ok){
+        const copy=response.clone();
+        caches.open(C).then(cache=>cache.put(request,copy));
+      }
+      return response;
+    }).catch(()=>caches.open(C).then(cache=>cache.match(request)))
+  );
+});
