@@ -17,7 +17,7 @@
     document.title = "المصحف الشريف · صفحة " + currentPage;
   }
 
-  function loadPage(page, remember = true) {
+  function loadPage(page) {
     const number = Math.max(1, Math.min(TOTAL, Number(page) || 1));
     currentPage = number;
     const token = ++loadToken;
@@ -26,14 +26,12 @@
     $("pageError").hidden = true;
     img.classList.remove("loaded");
     setControls();
-    if (remember) {
-      try { localStorage.setItem("lafdil-mushaf-last-page", String(number)); } catch (_) {}
-    }
     const url = PAGE_URL(number);
     img.onload = () => {
       if (token !== loadToken) return;
       $("pageLoading").hidden = true;
       img.classList.add("loaded");
+      try { localStorage.setItem("lafdil-mushaf-last-page", String(number)); } catch (_) {}
       const cleanUrl = new URL(location.href);
       cleanUrl.searchParams.set("page", String(number));
       history.replaceState(null, "", cleanUrl);
@@ -84,7 +82,7 @@
   document.querySelectorAll("[data-page]").forEach(button => {
     button.addEventListener("click", () => { closePicker(); loadPage(Number(button.dataset.page)); });
   });
-  $("retryPage").addEventListener("click", () => loadPage(currentPage, false));
+  $("retryPage").addEventListener("click", () => loadPage(currentPage));
   $("jumpLast").addEventListener("click", () => {
     let saved = 1;
     try { saved = Number(localStorage.getItem("lafdil-mushaf-last-page")) || 1; } catch (_) {}
