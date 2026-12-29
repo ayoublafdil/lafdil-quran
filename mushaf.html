@@ -3,53 +3,70 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#FAF6EB">
-  <title>المصحف الشريف</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#f5f0e4">
+  <meta name="description" content="مصحف المدينة المنورة برواية حفص - تصفح صفحات القرآن الكريم">
+  <title>المصحف الشريف | مصحف المدينة</title>
   <link rel="stylesheet" href="mushaf.css">
   <script src="mushaf.js" defer></script>
 </head>
 <body>
-  <main class="mushaf" id="mushaf">
-    <div class="ornament ornament-top" aria-hidden="true">۞ ۞ ۞</div>
-    <header class="surah-heading">
-      <button id="surahOpen" class="surah-open" type="button" aria-haspopup="dialog" aria-controls="surahModal">
-        <span class="eyebrow">القرآن الكريم · اضغط لاختيار السورة</span>
-        <h1 id="surahName">جاري تحميل المصحف...</h1>
-        <p id="surahMeta" class="surah-meta">يرجى الانتظار</p>
-      </button>
+  <main class="reader" id="reader">
+    <header class="reader-header">
+      <a class="back-link" href="index.html" aria-label="العودة إلى التطبيق">‹</a>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">۞</span>
+        <div><strong>المصحف الشريف</strong><small>مصحف المدينة · رواية حفص</small></div>
+      </div>
+      <button class="icon-button" id="fullscreenBtn" type="button" aria-label="ملء الشاشة" title="ملء الشاشة">⛶</button>
     </header>
-    <div id="basmala" class="basmala" hidden>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
-    <article id="quranText" class="quran-text" aria-live="polite">
-      <p class="loading-message">يتم تحميل القرآن الكريم بالرسم العثماني...</p>
-    </article>
-    <p id="errorMessage" class="error-message" hidden>تعذر تحميل المصحف. تحقق من اتصال الإنترنت ثم أعد المحاولة.</p>
-    <div class="ornament ornament-bottom" aria-hidden="true">۞ ۞ ۞</div>
+
+    <section class="page-toolbar" aria-label="التنقل بين الصفحات">
+      <button class="nav-button" id="nextPage" type="button" aria-label="الصفحة التالية">التالي <span>←</span></button>
+      <button class="page-picker" id="openPagePicker" type="button" aria-haspopup="dialog" aria-controls="pageDialog">
+        <span class="page-picker-label">الصفحة</span>
+        <strong id="pageNumber">١</strong>
+        <span class="page-total">/ ٦٠٤</span>
+        <span class="chevron">⌄</span>
+      </button>
+      <button class="nav-button" id="prevPage" type="button" aria-label="الصفحة السابقة"><span>→</span> السابق</button>
+    </section>
+
+    <section class="reading-area" aria-label="صفحة المصحف">
+      <div class="page-frame" id="pageFrame">
+        <div class="page-loading" id="pageLoading"><span class="loader"></span><span>جاري تحميل الصفحة...</span></div>
+        <img id="mushafPage" class="mushaf-page" alt="صفحة ١ من مصحف المدينة المنورة" draggable="false">
+        <div class="page-error" id="pageError" hidden>
+          <span>تعذر تحميل الصفحة</span>
+          <button id="retryPage" type="button">إعادة المحاولة</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="reader-footer">
+      <span id="pageStatus">آخر صفحة قرأتها تُحفظ تلقائياً</span>
+      <button id="jumpLast" class="last-page-button" type="button">متابعة القراءة <span>←</span></button>
+    </footer>
   </main>
 
-  <!-- نافذة اختيار السور تظهر عند الطلب فقط -->
-  <div id="surahModal" class="modal-backdrop" hidden>
-    <section class="surah-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="dialog-head">
-        <h2 id="modalTitle">اختر السورة</h2>
-        <button id="modalClose" class="close-button" type="button" aria-label="إغلاق">×</button>
+  <div class="dialog-backdrop" id="pageDialog" hidden>
+    <section class="page-dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+      <div class="dialog-heading">
+        <div><small>التنقل السريع</small><h2 id="dialogTitle">اختر صفحة المصحف</h2></div>
+        <button id="closeDialog" class="close-dialog" type="button" aria-label="إغلاق">×</button>
       </div>
-      <input id="surahSearch" class="surah-search" type="search" placeholder="ابحث باسم السورة أو رقمها..." autocomplete="off">
-      <div id="surahList" class="surah-list" role="listbox" aria-label="سور القرآن الكريم"></div>
+      <label class="page-input-label" for="pageInput">رقم الصفحة من ١ إلى ٦٠٤</label>
+      <div class="page-input-row">
+        <input id="pageInput" type="number" inputmode="numeric" min="1" max="604" value="1">
+        <button id="goToPage" type="button">افتح الصفحة</button>
+      </div>
+      <div class="quick-pages">
+        <button type="button" data-page="1">الفاتحة</button>
+        <button type="button" data-page="2">بداية البقرة</button>
+        <button type="button" data-page="142">منتصف المصحف</button>
+        <button type="button" data-page="604">آخر المصحف</button>
+      </div>
+      <p class="dialog-note">سيتم حفظ آخر صفحة تفتحها تلقائياً على هذا الجهاز.</p>
     </section>
   </div>
-
-  <!-- زر أدوات عائم صغير لا يحجب المصحف -->
-  <button id="toolsToggle" class="tools-toggle" type="button" aria-label="أدوات القراءة" aria-expanded="false">⋯</button>
-  <section id="toolsPanel" class="tools-panel" aria-label="أدوات القراءة" hidden>
-    <div class="panel-title"><span>أدوات القراءة</span><button id="closeTools" type="button" aria-label="إغلاق">×</button></div>
-    <div class="font-controls">
-      <span>حجم الخط</span>
-      <div><button id="fontDown" type="button" aria-label="تصغير الخط">−</button><output id="fontSizeValue">30</output><button id="fontUp" type="button" aria-label="تكبير الخط">+</button></div>
-    </div>
-    <button id="themeToggle" class="theme-button" type="button">☾ الوضع الليلي</button>
-  </section>
 </body>
 </html>
