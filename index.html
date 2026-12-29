@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  color-scheme:light;
+  color-scheme:light !important;
   --bg:#ffffff;--surface:#ffffff;--surface-soft:#f8f9fb;
   --ink:#202631;--muted:#687181;--gold:#a88a52;--gold-soft:#f4f0e8;
   --line:#e7eaf0;--success:#e8f4ec;--danger:#fbeceb;
@@ -88,6 +88,11 @@ main#app audio{border-radius:12px}
   main#app{padding:25px 18px}
   main#app h1{font-size:1.65rem}
 }
+
+/* Always use the requested light appearance, regardless of phone theme */
+:root,html,body{color-scheme:light !important;background:#ffffff !important}
+body{background:#ffffff !important;color:#202631 !important}
+main#app{background:#ffffff !important;color:#202631 !important}
 </style>
 </head>
 <body>
