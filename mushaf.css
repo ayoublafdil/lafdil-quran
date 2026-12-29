@@ -1,0 +1,29 @@
+/* الألوان الأساسية والوضع الليلي */
+:root{color-scheme:light;--paper:#FAF6EB;--ink:#30291f;--gold:#a98a52;--gold-soft:rgba(169,138,82,.28);--muted:#81745f;--font-size:30px}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0}
+body{overflow:hidden;background:var(--paper);color:var(--ink);font-family:"Amiri",serif;-webkit-font-smoothing:antialiased}
+body.night{color-scheme:dark;--paper:#121212;--ink:#eee6d5;--gold:#bda574;--gold-soft:rgba(189,165,116,.25);--muted:#b9ad98}
+.mushaf-shell{position:relative;width:100vw;height:100vh;height:100dvh;overflow-y:auto;padding:clamp(17px,3.5vw,34px);background:var(--paper);scrollbar-width:thin;scrollbar-color:var(--gold-soft) transparent}
+.mushaf-shell:before{content:"";position:fixed;inset:9px;border:1px solid var(--gold-soft);outline:1px solid var(--gold-soft);outline-offset:4px;pointer-events:none;z-index:2}
+.page-content{position:relative;width:min(100%,920px);min-height:100%;margin:auto;padding:clamp(16px,3vh,32px) clamp(7px,2vw,22px) 50px}
+.ornament{position:relative;z-index:3;text-align:center;color:var(--gold);letter-spacing:.7em;font-size:15px;opacity:.8;pointer-events:none;padding-bottom:10px}
+.surah-heading{display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 auto 20px;padding:12px 20px 15px;max-width:560px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);position:relative}
+.surah-heading:before,.surah-heading:after{content:"۞";position:absolute;color:var(--gold);font-size:20px;top:50%;transform:translateY(-50%)}
+.surah-heading:before{right:-8px}.surah-heading:after{left:-8px}
+.eyebrow{margin:0 0 2px;color:var(--muted);font-size:14px;letter-spacing:.08em}
+.surah-heading h1{margin:0;color:var(--gold);font-size:clamp(27px,5vw,37px);font-weight:700}
+.surah-meta{margin:2px 0 0;color:var(--muted);font-size:15px}.heading-flourish{color:var(--gold);font-size:15px;line-height:1.1}
+.basmala{margin:15px auto 20px;text-align:center;font-family:"Amiri Quran","Amiri",serif;font-size:clamp(25px,5vw,36px);line-height:2;color:var(--ink)}
+.quran-text{direction:rtl;text-align:justify;text-align-last:center;font-family:"Amiri Quran","Amiri",serif;font-size:var(--font-size);line-height:2.3;word-spacing:.04em;overflow-wrap:break-word}
+.ayah{display:inline}.ayah-number{display:inline-block;white-space:nowrap;color:var(--gold);font-family:"Amiri",serif;font-size:.62em;line-height:1;margin:0 .16em;vertical-align:.18em}
+.loading-message,.error-message{text-align:center;color:var(--muted);font-size:19px;line-height:2}.error-message{color:#b34b42}
+.tools-toggle{position:fixed;z-index:10;left:max(17px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:43px;height:43px;border:1px solid var(--gold-soft);border-radius:50%;background:var(--paper);color:var(--gold);font:20px Arial,sans-serif;box-shadow:0 4px 18px #00000014;opacity:.62;cursor:pointer;backdrop-filter:blur(8px)}
+.tools-toggle:hover,.tools-toggle:focus-visible{opacity:1}
+.tools-panel{position:fixed;z-index:11;left:max(14px,env(safe-area-inset-left));bottom:max(70px,calc(env(safe-area-inset-bottom) + 68px));width:min(290px,calc(100vw - 28px));padding:16px;border:1px solid var(--gold-soft);border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:0 12px 35px #0000002b;font-family:"Amiri",serif}
+.tools-panel[hidden]{display:none}.panel-title,.font-controls,.font-controls div{display:flex;align-items:center;justify-content:space-between}
+.panel-title{margin-bottom:13px;font-size:19px;color:var(--gold)}.panel-title button,.font-controls button{border:1px solid var(--gold-soft);background:transparent;color:var(--ink);border-radius:9px;min-width:34px;min-height:34px;font-size:20px}
+.tools-panel label,.font-controls{display:block;margin:10px 0 6px;font-size:16px}
+.tools-panel select{width:100%;padding:10px;border:1px solid var(--gold-soft);border-radius:9px;background:var(--paper);color:var(--ink);font:16px "Amiri",serif}
+.font-controls{display:flex;margin:14px 0}.font-controls div{gap:12px}.font-controls output{min-width:25px;text-align:center}
+.theme-button{width:100%;padding:10px;border:1px solid var(--gold-soft);border-radius:10px;background:transparent;color:var(--ink);font:16px "Amiri",serif}
+@media(max-width:600px){.mushaf-shell{padding:16px 15px 24px}.mushaf-shell:before{inset:7px;outline-offset:3px}.page-content{padding:14px 4px 38px}.quran-text{font-size:clamp(25px,7.3vw,var(--font-size));line-height:2.25}.surah-heading{margin-bottom:14px;padding:9px 15px 11px}.basmala{margin:10px auto 13px}}
