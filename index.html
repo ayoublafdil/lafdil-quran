@@ -462,7 +462,7 @@ home=function(){
       const key=Object.keys(all()).find(k=>parseInt(k)===i+1)||(i+1)+'|'+name;
       const b=el('button',(i+1)+'. سورة '+name,'surah-choice',list);
       b.onclick=async()=>{if(action==='review'){if(await ensure(key,b))review(key)}
-        else if(action==='read'){if(await ensure(key,b))openReading(key)}
+        else if(action==='read'){if(await ensure(key,b))window.openQuranReading(key)}
         else if(action==='listen')listen(key)
         else if(action==='tafsir')tafsir(key,b)};
     });
@@ -572,6 +572,8 @@ home();
     backButton.onclick=home;
     loadReciters(parseInt(key),reciter,audio);
   }
+
+  window.openQuranReading=openReading;
 
   async function loadReciters(surah,select,audio){
     try{
