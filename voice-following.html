@@ -101,13 +101,19 @@ button{cursor:pointer}button.primary{background:var(--green);color:white}button:
   // نتائج Web Speech قد تعيد النص السابق كاملاً؛ نبحث عن أقصر امتداد جديد دون إعادة احتساب الكلمات السابقة.
   const signature=tokens.join(" ");
   if(signature===lastAccepted)return;
-  let overlap=0;
   const old=lastAccepted.split(" ").filter(Boolean);
-  for(let n=Math.min(old.length,tokens.length);n>0;n--){
-   if(old.slice(-n).join(" ")===tokens.slice(0,n).join(" ")){overlap=n;break;}
+  // غالباً يعيد المتصفح النتائج السابقة مع كل حدث؛ إذا بدأ النص الجديد بالنص السابق نعالج الزيادة فقط.
+  let fresh=[];
+  const isPrefix=old.length<=tokens.length&&old.every((t,i)=>tokens[i]===t);
+  if(isPrefix) fresh=tokens.slice(old.length);
+  else if(old.length&&old.slice(0,tokens.length).every((t,i)=>tokens[i]===t)) return; // نتيجة مؤقتة أقصر من السابقة
+  else {
+   let overlap=0;
+   for(let n=Math.min(old.length,tokens.length);n>0;n--){
+    if(old.slice(-n).join(" ")===tokens.slice(0,n).join(" ")){overlap=n;break;}
+   }
+   fresh=tokens.slice(overlap);
   }
-  const fresh=tokens.slice(overlap);
-  if(!fresh.length&&old.length&&tokens.length>old.length)fresh.push(...tokens.slice(old.length));
   lastAccepted=signature;
   fresh.forEach(token=>{
    if(!active){
