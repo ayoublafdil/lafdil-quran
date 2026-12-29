@@ -1,0 +1,17 @@
+:root{--bg:#eef4f1;--card:#fff;--ink:#12302a;--mute:#5d746d;--accent:#0f6b55;--on:#fff;--line:#cfded8;--gold:#a87b1c;--ok:#cdeedc;--no:#f8d4d4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0c1d19;--card:#132a25;--ink:#e7f1ed;--mute:#98b1a9;--accent:#4fc3a1;--on:#06211a;--line:#28463e;--gold:#e0b552;--ok:#1d5b43;--no:#6b2b30}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0c1d19;--card:#132a25;--ink:#e7f1ed;--mute:#98b1a9;--accent:#4fc3a1;--on:#06211a;--line:#28463e;--gold:#e0b552;--ok:#1d5b43;--no:#6b2b30}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,sans-serif;line-height:1.7}
+main{max-width:600px;margin:auto;padding:20px 16px}
+h1{font-size:1.6rem;margin:0 0 4px}p{margin:6px 0;color:var(--mute)}
+button,select,textarea,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+button{cursor:pointer}button:focus-visible{outline:3px solid var(--gold)}
+.main{background:var(--accent);color:var(--on);border:0;font-weight:700}
+.full,select,textarea,input{width:100%;box-sizing:border-box;margin-top:10px}
+.q,.opt,.w,textarea{font-family:'Amiri Quran','Amiri',serif;line-height:2.2}
+.q{font-size:1.6rem;text-align:center;background:var(--card);border-block:3px double var(--gold);padding:16px;margin:14px 0}
+.opt{display:block;width:100%;margin-top:8px;font-size:1.3rem}
+.w{margin:4px;font-size:1.25rem}
+.ok{background:var(--ok)}.no{background:var(--no)}
+.dots{display:flex;gap:4px;margin:10px 0}.dots i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.dots i.ok{background:#2fa676}.dots i.no{background:#d0575f}
