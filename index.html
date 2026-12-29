@@ -98,6 +98,7 @@ function home(){
   const best=el('p');
   const show=()=>{const b=stats.best[sel.value];best.textContent=b===undefined?'لم تختبر هذه السورة بعد.':'أفضل نتيجة: '+b+'٪'};
   sel.onchange=show;show();
+  el('button','📖 قراءة المصحف','full').onclick=()=>{window.location.href='mushaf.html'};
   el('button','أضف سورة أخرى','full').onclick=add;
 }
 function add(){
