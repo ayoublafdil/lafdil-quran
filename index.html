@@ -652,13 +652,13 @@ home();
       }
       setProgress();heardText.textContent='اقرأ الآية التالية.';detail.innerHTML='';
       status.textContent='أحسنت. انتقلنا إلى الآية التالية.';
-      start.hidden=false;retry.hidden=true;stop.hidden=true;start.textContent='🎙️ تسميع الآية التالية';
+      start.hidden=false;retry.hidden=true;stop.hidden=true;start.textContent='🎙️ تسميع الآية التالية';start.onclick=runRecognition;
     };
     const runRecognition=()=>{
       if(!Speech){status.textContent='المتصفح لا يدعم التعرف على الكلام. افتح التطبيق عبر Google Chrome على هاتفك أو جرّب متصفحاً يدعم Speech Recognition.';return}
       try{
         recognition=new Speech();recognition.lang='ar-SA';recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;
-        let finalText='';
+        let finalText='',finalHandled=false;
         listening=true;start.hidden=true;retry.hidden=true;stop.hidden=false;
         status.textContent='أستمع إليك الآن... اقرأ الآية كاملة.';
         recognition.onresult=e=>{
@@ -669,6 +669,7 @@ home();
           }
           heardText.textContent=(finalText+interim).trim()||'...';
           if(finalText.trim()){
+            finalHandled=true;
             const correct=showDifference(finalText);
             if(correct){
               listening=false;status.textContent='✓ تطابق النص المنطوق مع الآية.';
@@ -682,13 +683,12 @@ home();
           }
         };
         recognition.onerror=e=>{
-          listening=false;stop.hidden=true;retry.hidden=false;
+          finalHandled=true;listening=false;stop.hidden=true;retry.hidden=false;
           status.textContent=e.error==='not-allowed'?'لم تسمح باستخدام الميكروفون. فعّل الإذن من إعدادات المتصفح.':'تعذر التقاط الصوت ('+e.error+'). حاول مرة أخرى.';
         };
         recognition.onend=()=>{
           listening=false;stop.hidden=true;
-          if(!finished&&!retry.hidden===false)return;
-          if(!finished&&start.hidden&&retry.hidden){status.textContent='لم ألتقط قراءة واضحة. حاول مرة أخرى.';retry.hidden=false}
+          if(!finished&&!finalHandled){status.textContent='لم ألتقط قراءة واضحة. حاول مرة أخرى.';retry.hidden=false}
         };
         recognition.start();
       }catch(e){listening=false;status.textContent='تعذر تشغيل الميكروفون. تحقق من الإذن ثم أعد المحاولة.';retry.hidden=false;stop.hidden=true}
