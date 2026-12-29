@@ -211,6 +211,28 @@ body.dark-mode .q,body.dark-mode .opt{background:var(--surface-soft);color:var(-
 body.dark-mode .daily-summary,body.dark-mode .feature-card,body.dark-mode .bottom-navigation,body.dark-mode .surah-choice,body.dark-mode .progress-panel{background:var(--surface-soft);border-color:var(--line)}
 body.dark-mode .feature-primary{background:var(--gold-soft)}
 
+
+/* Voice memorization page */
+.recite-progress{height:8px;margin:15px 0 6px;overflow:hidden;border-radius:20px;background:var(--line)}
+.recite-progress span{display:block;height:100%;border-radius:20px;background:var(--gold);transition:width .2s}
+.recite-progress-text{font-size:.9rem}
+.recite-target,.recite-heard{margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface-soft)}
+.recite-label{color:var(--muted);font-size:.85rem;font-weight:700}
+.recite-verse{margin-top:10px;font-family:'Amiri Quran',serif;font-size:clamp(1.6rem,5vw,2.1rem);line-height:2.2;text-align:center;color:var(--ink)}
+.recite-transcript{margin-top:8px;line-height:2;font-size:1.05rem}
+.recite-status{padding:10px 12px;border-radius:12px;background:var(--gold-soft);color:var(--ink)}
+.recite-controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.recite-controls button{margin:0}
+.recite-controls button[hidden]{display:none}
+.recite-controls .main{grid-column:1/-1}
+.recite-back{margin-top:12px}
+.diff-line{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.diff-word{padding:4px 7px;border-radius:7px;background:var(--success)}
+.diff-error{background:var(--danger);text-decoration:underline;text-decoration-color:#c66c62;text-decoration-thickness:2px}
+.recite-hint{font-size:.88rem}
+body.dark-mode .recite-target,body.dark-mode .recite-heard{background:var(--surface-soft);border-color:var(--line)}
+@media(max-width:400px){.recite-controls{grid-template-columns:1fr}.recite-controls .main{grid-column:auto}}
+
 </style>
 </head>
 <body>
@@ -464,6 +486,7 @@ home=function(){
       b.onclick=async()=>{if(action==='review'){if(await ensure(key,b))review(key)}
         else if(action==='read'){if(await ensure(key,b))window.openQuranReading(key)}
         else if(action==='listen')listen(key)
+        else if(action==='memorize'){if(await ensure(key,b))window.startQuranMemorization(key)}
         else if(action==='tafsir')tafsir(key,b)};
     });
     el('button','العودة للرئيسية','full dashboard-return').onclick=home;
@@ -472,6 +495,7 @@ home=function(){
   card('📖','قراءة المصحف','اقرأ السور واختر القارئ',()=>choose('قراءة المصحف','read'));
   card('🔁','المراجعة','راجع الآيات من حفظك',()=>choose('مراجعة السور','review'));
   card('🎧','الاستماع','استمع إلى تلاوات القراء',()=>choose('الاستماع للسور','listen'));
+  card('🎙️','التسميع الصوتي','اقرأ بصوتك وتابع الآيات',()=>choose('التسميع الصوتي','memorize'),true);
   card('📚','التفسير والفوائد','اقرأ التفسير وسجّل فوائدك',()=>choose('التفسير والفوائد','tafsir'));
   card('🏆','التحديات','تحديات يومية وتحدي الدقيقة',challenges);
   card('📊','تقدمي','اطّلع على نتائجك وإنجازاتك',progressPage);
@@ -571,6 +595,107 @@ home();
     const backButton=el('button','العودة إلى الاختبارات','full reading-back',sheet);
     backButton.onclick=home;
     loadReciters(parseInt(key),reciter,audio);
+  }
+
+
+  window.startQuranMemorization=startQuranMemorization;
+  function startQuranMemorization(key){
+    const verses=all()[key].split('|');
+    let index=0,recognition=null,listening=false,finished=false;
+    const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+    app.innerHTML='';
+    el('h1','التسميع الصوتي');
+    el('p','سورة '+nameOf(key)+' • اقرأ الآية بصوت واضح. عند اختلاف الكلمات سنتوقف لتتمكن من المحاولة مرة أخرى.');
+    const progress=el('div','','recite-progress');
+    const progressText=el('p','الآية 1 من '+verses.length,'recite-progress-text');
+    const target=el('section','','recite-target');
+    const targetLabel=el('div','الآية المطلوبة','recite-label',target);
+    const targetText=el('div',verses[0],'recite-verse',target);
+    const status=el('p','اضغط «ابدأ التسميع» واسمح باستخدام الميكروفون.','recite-status');
+    const heard=el('section','','recite-heard');
+    el('div','ما التقطه الميكروفون','recite-label',heard);
+    const heardText=el('div','لم تبدأ القراءة بعد.','recite-transcript',heard);
+    const detail=el('div','','recite-word-diff');
+    const controls=el('div','','recite-controls');
+    const start=el('button','🎙️ ابدأ التسميع','main',controls);
+    const retry=el('button','إعادة المحاولة','',controls);retry.hidden=true;
+    const stop=el('button','إيقاف','',controls);stop.hidden=true;
+    const backButton=el('button','العودة للرئيسية','full recite-back');backButton.onclick=()=>{if(recognition)recognition.abort();home()};
+    const normalize=s=>plain(s||'').toLowerCase().replace(/[أإآٱ]/g,'ا').replace(/[ؤئ]/g,'ء').replace(/[ة]/g,'ه').replace(/[^\u0621-\u064A\s]/g,' ').replace(/\s+/g,' ').trim();
+    const setProgress=()=>{
+      progressText.textContent='الآية '+(index+1)+' من '+verses.length;
+      progress.innerHTML='';
+      const fill=el('span','','',progress);fill.style.width=((index/verses.length)*100)+'%';
+      targetText.textContent=verses[index]||'';
+    };
+    const showDifference=(heardValue)=>{
+      const expected=normalize(verses[index]).split(' ');
+      const actual=normalize(heardValue).split(' ');
+      let mismatch=0;
+      while(mismatch<expected.length&&mismatch<actual.length&&expected[mismatch]===actual[mismatch])mismatch++;
+      detail.innerHTML='';
+      if(mismatch<expected.length||mismatch<actual.length){
+        const note=el('p','توقفنا عند اختلاف محتمل. راجع الكلمة المظللة ثم أعد القراءة.','recite-hint',detail);
+        const line=el('div','','diff-line',detail);
+        expected.forEach((word,i)=>el('span',word,'diff-word'+(i>=mismatch?' diff-error':''),line));
+        if(mismatch>=expected.length&&actual.length>expected.length)el('p','قد تكون هناك كلمات زائدة في القراءة.','recite-hint',detail);
+      }
+      return mismatch===expected.length&&mismatch===actual.length;
+    };
+    const nextVerse=()=>{
+      index++;
+      if(index>=verses.length){
+        finished=true;setProgress();status.textContent='ما شاء الله! أكملت تسميع سورة '+nameOf(key)+'.';
+        start.hidden=true;retry.hidden=true;stop.hidden=true;
+        progress.querySelector('span').style.width='100%';
+        return;
+      }
+      setProgress();heardText.textContent='اقرأ الآية التالية.';detail.innerHTML='';
+      status.textContent='أحسنت. انتقلنا إلى الآية التالية.';
+      start.hidden=false;retry.hidden=true;stop.hidden=true;start.textContent='🎙️ تسميع الآية التالية';
+    };
+    const runRecognition=()=>{
+      if(!Speech){status.textContent='المتصفح لا يدعم التعرف على الكلام. افتح التطبيق عبر Google Chrome على هاتفك أو جرّب متصفحاً يدعم Speech Recognition.';return}
+      try{
+        recognition=new Speech();recognition.lang='ar-SA';recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;
+        let finalText='';
+        listening=true;start.hidden=true;retry.hidden=true;stop.hidden=false;
+        status.textContent='أستمع إليك الآن... اقرأ الآية كاملة.';
+        recognition.onresult=e=>{
+          let interim='';
+          for(let i=e.resultIndex;i<e.results.length;i++){
+            const part=e.results[i][0].transcript;
+            if(e.results[i].isFinal)finalText+=part+' ';else interim+=part;
+          }
+          heardText.textContent=(finalText+interim).trim()||'...';
+          if(finalText.trim()){
+            const correct=showDifference(finalText);
+            if(correct){
+              listening=false;status.textContent='✓ تطابق النص المنطوق مع الآية.';
+              recognition.stop();stop.hidden=true;
+              start.hidden=false;start.textContent='الانتقال إلى الآية التالية';
+              start.onclick=nextVerse;
+            }else{
+              listening=false;status.textContent='لم يطابق النص الآية بالكامل. أعد المحاولة قبل الانتقال.';
+              recognition.stop();stop.hidden=true;retry.hidden=false;
+            }
+          }
+        };
+        recognition.onerror=e=>{
+          listening=false;stop.hidden=true;retry.hidden=false;
+          status.textContent=e.error==='not-allowed'?'لم تسمح باستخدام الميكروفون. فعّل الإذن من إعدادات المتصفح.':'تعذر التقاط الصوت ('+e.error+'). حاول مرة أخرى.';
+        };
+        recognition.onend=()=>{
+          listening=false;stop.hidden=true;
+          if(!finished&&!retry.hidden===false)return;
+          if(!finished&&start.hidden&&retry.hidden){status.textContent='لم ألتقط قراءة واضحة. حاول مرة أخرى.';retry.hidden=false}
+        };
+        recognition.start();
+      }catch(e){listening=false;status.textContent='تعذر تشغيل الميكروفون. تحقق من الإذن ثم أعد المحاولة.';retry.hidden=false;stop.hidden=true}
+    };
+    start.onclick=runRecognition;retry.onclick=runRecognition;
+    stop.onclick=()=>{if(recognition)recognition.stop();listening=false;stop.hidden=true;retry.hidden=false;status.textContent='تم إيقاف الاستماع. يمكنك إعادة المحاولة.'};
+    setProgress();
   }
 
   window.openQuranReading=openReading;
