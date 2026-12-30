@@ -767,7 +767,7 @@
     // Voronoi tessellation: organic, irregular glass-like particles instead of a grid.
     const width = window.innerWidth;
     const height = window.innerHeight;
-    const particleCount = width < 480 ? 145 : 205;
+    const particleCount = width < 480 ? 360 : 520;
     const seeds = Array.from({ length: particleCount }, () => ({
       x: Math.random() * width,
       y: Math.random() * height
