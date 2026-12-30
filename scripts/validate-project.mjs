@@ -55,8 +55,31 @@ for (const htmlFile of entrypoints) {
     if (/\.m?js$/i.test(resolved)) checkedScripts.add(resolved);
     if (/\.css$/i.test(resolved)) checkedStyles.add(resolved);
     if (/\.json$/i.test(resolved) && /manifest\.json$/i.test(resolved)) {
-      try { JSON.parse(fs.readFileSync(path.join(root, resolved), "utf8")); }
-      catch (error) { fail(`Invalid JSON in ${resolved}: ${error.message}`); }
+      try {
+        const manifest = JSON.parse(fs.readFileSync(path.join(root, resolved), "utf8"));
+        const icons = Array.isArray(manifest.icons) ? manifest.icons : [];
+        const requiredSizes = ["192x192", "512x512"];
+        for (const size of requiredSizes) {
+          if (!icons.some(icon => icon.type === "image/png" && (icon.sizes || "").split(/\\s+/).includes(size))) {
+            fail(`Manifest ${resolved} is missing a PNG icon declared as ${size}.`);
+          }
+        }
+        for (const icon of icons) {
+          if (!icon.src) { fail(`Manifest ${resolved} contains an icon without a source.`); continue; }
+          const iconFile = checkFile(icon.src, resolved, "manifest icon");
+          if (!iconFile || icon.type !== "image/png") continue;
+          const bytes = fs.readFileSync(path.join(root, iconFile));
+          const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+          if (bytes.length < 24 || !bytes.subarray(0, 8).equals(signature)) {
+            fail(`Invalid PNG icon file: ${iconFile}`);
+            continue;
+          }
+          const actualSize = `${bytes.readUInt32BE(16)}x${bytes.readUInt32BE(20)}`;
+          if (!(icon.sizes || "").split(/\\s+/).includes(actualSize)) {
+            fail(`Manifest icon size mismatch for ${iconFile}: declared ${icon.sizes || "none"}, actual ${actualSize}.`);
+          }
+        }
+      } catch (error) { fail(`Invalid manifest in ${resolved}: ${error.message}`); }
     }
   }
 
