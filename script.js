@@ -467,9 +467,6 @@
 
     if (!items.length) {
       content.innerHTML = '<div class="empty-state card">لا توجد قصائد مضافة لهذا الشاعر حالياً.</div>';
-      $("#poem-audio-performer").textContent = "لا يوجد تسجيل محدد.";
-      $("#poem-audio-status").textContent = "لم يتم اعتماد تسجيل صوتي لهذه القصيدة.";
-      $("#poem-audio").removeAttribute("src");
       return;
     }
 
@@ -510,28 +507,40 @@
     source.className = "source-note";
     source.textContent = "المصدر وملاحظة النسبة: " + poem.source + ".";
     card.append(source);
-    root.append(card);
 
-    const audio = $("#poem-audio");
-    const sourceNode = $("#poem-audio-source");
-    const libraryLink = $("#poetry-audio-library");
+    const audioCard = document.createElement("section");
+    audioCard.className = "poem-audio-card";
+    audioCard.setAttribute("aria-label", "التسجيل الصوتي للقصيدة");
+    const audioHeading = document.createElement("div");
+    audioHeading.className = "poem-audio-heading";
+    const audioTitle = document.createElement("h4");
+    audioTitle.textContent = "استمع إلى القصيدة";
+    const audioMeta = document.createElement("p");
+    audioMeta.textContent = poem.audio
+      ? (poem.performer || "إلقاء صوتي")
+      : "لا يتوفر حالياً ملف صوتي مباشر موثّق لهذه القصيدة.";
+    audioHeading.append(audioTitle, audioMeta);
+    audioCard.append(audioHeading);
+
     if (poem.audio) {
-      audio.hidden = false;
-      libraryLink.hidden = true;
-      sourceNode.src = poem.audio;
-      audio.load();
-      $("#poem-audio-performer").textContent = poem.performer || "تسجيل متاح لهذه القصيدة.";
-      $("#poem-audio-status").textContent = "إذا لم يبدأ التشغيل، تحقق من اتصال الإنترنت.";
+      const player = document.createElement("audio");
+      player.className = "poem-audio-player";
+      player.controls = true;
+      player.preload = "none";
+      player.src = poem.audio;
+      player.setAttribute("aria-label", "تشغيل قصيدة " + poem.title);
+      audioCard.append(player);
     } else {
-      audio.pause();
-      audio.hidden = true;
-      sourceNode.removeAttribute("src");
-      audio.removeAttribute("src");
-      audio.load();
-      libraryLink.hidden = false;
-      $("#poem-audio-performer").textContent = "لا يتوفر لهذه القصيدة ملف مباشر موثّق داخل التطبيق.";
-      $("#poem-audio-status").textContent = "يمكنك فتح مكتبة القصائد المسموعة الرسمية والاستماع إلى التسجيلات المتاحة.";
+      const libraryLink = document.createElement("a");
+      libraryLink.className = "poem-audio-library-link";
+      libraryLink.href = "https://poetry.dct.gov.ae/audio-poems";
+      libraryLink.target = "_blank";
+      libraryLink.rel = "noopener noreferrer";
+      libraryLink.textContent = "تصفّح مكتبة القصائد المسموعة";
+      audioCard.append(libraryLink);
     }
+    card.append(audioCard);
+    root.append(card);
   }
 
   function initTheme() {
