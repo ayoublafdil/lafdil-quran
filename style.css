@@ -183,10 +183,25 @@ body.dark .tafsir-drawer{background:var(--surface)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
-/* توحيد أحجام الخطوط في جميع صفحات التطبيق */
-body, body * { font-size:23px !important; }
-body h1, body h2, body h3, body h4, body h5, body h6,
-body h1 *, body h2 *, body h3 *, body h4 *, body h5 *, body h6 * { font-size:26px !important; }
-
+/* نظام أحجام خط واضح ومتدرّج لجميع صفحات التطبيق */
+body{font-size:16px;line-height:1.7}
+p,li,.tafsir-text,.reader-hint,.verse-explain{font-size:15px}
+h1{font-size:30px}
+h2{font-size:26px}
+h3{font-size:22px}
+h4,h5,h6{font-size:20px}
+button,.primary-button,.secondary-button,.nav-link,.poet-button,.answer-option{font-size:15px}
+input,select,textarea,.field input,.field select{font-size:16px}
+small,.eyebrow,.source-note,.field>span,.audio-now-playing small,.audio-settings{font-size:13px}
+.caption,.muted,.page-subtitle,.section-heading p{font-size:14px}
+.ayah-list{font-size:29px;line-height:2.25}
+.basmala{font-size:27px}
+.mushaf-heading h2{font-size:26px}
+.poem-verse{font-size:23px}
+.poetry-card h3{font-size:24px}
+.stat-card strong{font-size:25px}
+.audio-now-playing strong{font-size:14px}
+.poem-audio-heading h4{font-size:17px}
+.poem-audio-heading p{font-size:14px}
 /* إخفاء مشغل تلاوة القرآن خارج صفحة المصحف */
 .audio-dock[hidden]{display:none!important}
