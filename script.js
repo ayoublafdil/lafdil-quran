@@ -88,6 +88,64 @@
     return { current, next, progress };
   }
 
+  let rewardsReturnView = "reader";
+
+  function getConsecutiveKhatmaDays() {
+    const plan = state.khatma;
+    if (!plan || !plan.lastDoneDate) return 0;
+    const today = localDateKey();
+    const yesterday = new Date(today + "T00:00:00");
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yesterdayKey = localDateKey(yesterday);
+    return plan.lastDoneDate === today || plan.lastDoneDate === yesterdayKey
+      ? Math.max(0, Number(plan.streak) || 0)
+      : 0;
+  }
+
+  function renderRewards() {
+    const total = $("#rewards-points-total");
+    if (!total) return;
+    total.textContent = state.points.toLocaleString("ar");
+    const level = getChallengeLevel(state.points);
+    $("#rewards-level-name").textContent = level.current.name;
+    $("#rewards-level-current").textContent = state.points.toLocaleString("ar") + " نقطة";
+    $("#rewards-level-next").textContent = level.next
+      ? (level.next.points - state.points).toLocaleString("ar") + " نقطة للمستوى التالي"
+      : "وصلت إلى أعلى مستوى";
+    $("#rewards-level-fill").style.width = level.progress + "%";
+    $("#rewards-level-track").setAttribute("aria-valuenow", String(Math.round(level.progress)));
+    const daily = getDailyChallenge();
+    $("#rewards-daily-count").textContent = daily.count + " / 10";
+    $("#rewards-daily-fill").style.width = (daily.count * 10) + "%";
+    $("#rewards-daily-track").setAttribute("aria-valuenow", String(daily.count));
+    $("#rewards-daily-status").textContent = daily.claimed
+      ? "أحسنت! حصلت على مكافأة اليوم."
+      : "تبقّى " + (10 - daily.count) + " إجابات صحيحة للمكافأة.";
+    const badges = [
+      { title: "المثابر", description: "أكمل ورد الختمة 7 أيام متتالية.", unlocked: getConsecutiveKhatmaDays() >= 7, icon: "✦" },
+      { title: "صاحب الهمة", description: "أجب إجابة صحيحة عن 100 سؤال.", unlocked: state.correctAnswers >= 100, icon: "◆" },
+      { title: "خاتم القرآن", description: "أتمم أول ختمة كاملة للقرآن الكريم.", unlocked: Boolean(state.khatma && (state.khatma.completed || Number(state.khatma.completedAyahs) >= QURAN_TOTAL_AYAHS)), icon: "۞" }
+    ];
+    $("#rewards-badges").innerHTML = badges.map((badge) =>
+      '<article class="rewards-badge-card card' + (badge.unlocked ? ' is-unlocked' : ' is-locked') + '">' +
+      '<span class="rewards-badge-icon" aria-hidden="true">' + badge.icon + '</span>' +
+      '<span class="rewards-badge-copy"><strong>' + badge.title + '</strong><small>' + badge.description + '</small></span>' +
+      (badge.unlocked ? '<span class="rewards-badge-status" aria-label="تم فتح الوسام">✓</span>' : '<span class="rewards-badge-status" aria-label="وسام مقفل">🔒</span>') +
+      '</article>'
+    ).join("");
+  }
+
+  function openRewards() {
+    if (document.body.dataset.view === "rewards") return;
+    rewardsReturnView = document.body.dataset.view || "reader";
+    renderRewards();
+    switchView("rewards");
+  }
+
+  function closeRewards() {
+    switchView(rewardsReturnView || "reader");
+  }
+
   function updateChallengeLevel() {
     const info = getChallengeLevel(state.points);
     const fill = $("#challenge-level-progress-fill");
@@ -115,6 +173,7 @@
     $("#points-total").textContent = state.points.toLocaleString("ar");
     $("#challenge-points").textContent = state.points.toLocaleString("ar");
     updateChallengeLevel();
+    renderRewards();
     if (state.points > previous) {
       [$(".points-pill"), $("#challenge-points")].forEach((node) => {
         if (!node) return;
@@ -186,12 +245,14 @@
       khatma: ["الورد الحالي", "ختمتك القرآنية وخطتك اليومية."],
       hifz: ["مختبر الحفظ", "استدعاء نشط للآيات ومراجعة تساعد على تثبيت الحفظ."],
       challenge: ["التحديات القرآنية", "اختبر استحضارك للآيات واجمع النقاط مع كل إجابة صحيحة."],
-      poetry: ["ديوان الشعر العربي", "مختارات شعرية مشروحة، مع توضيح نسبة النصوص."]
+      poetry: ["ديوان الشعر العربي", "مختارات شعرية مشروحة، مع توضيح نسبة النصوص."],
+      rewards: ["مكافآتي", "تابع نقاطك ومستواك وأوسمتك في رحلتك."]
     }[name];
     $("#view-title").textContent = copy[0];
     $("#view-subtitle").textContent = copy[1];
     if (name === "poetry") renderPoet(poems[0]?.poet || "");
     if (name === "khatma") renderKhatma();
+    if (name === "rewards") renderRewards();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -426,6 +487,7 @@
     state.khatma.completed = plan.end >= QURAN_TOTAL_AYAHS;
     storage.set("khatma", state.khatma);
     renderKhatma();
+    renderRewards();
     showToast(state.khatma.completed ? "أتممت ختمتك، تقبّل الله منك." : "تقبّل الله وردك. أحسنت.");
   }
 
@@ -885,6 +947,7 @@
       state.streak += 1;
       storage.set("correctAnswers", state.correctAnswers);
       $("#correct-answers").textContent = state.correctAnswers;
+      renderRewards();
 
       const elapsedSeconds = (Date.now() - state.challenge.startedAt) / 1000;
       const speedBonus = elapsedSeconds <= 10 ? 5 : 0;
@@ -1473,6 +1536,8 @@
   }
 
   function bindEvents() {
+    $("#open-rewards").addEventListener("click", openRewards);
+    $("#rewards-back").addEventListener("click", closeRewards);
     const accountToggle = $("#account-menu-toggle");
     const accountMenu = $("#account-menu");
     if (accountToggle && accountMenu) {
@@ -1612,6 +1677,7 @@
     setPoints(state.points);
     $("#correct-answers").textContent = state.correctAnswers;
     $("#challenge-streak").textContent = "0";
+    renderRewards();
     renderDailyChallenge();
     $("#audio-reciter-name").textContent = reciters[$("#reciter-select").value] || "القارئ المختار";
     const saved = storage.get("position", null);
