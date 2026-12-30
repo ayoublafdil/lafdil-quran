@@ -8,6 +8,8 @@
   let page = Math.max(1, Math.min(604, Number(localStorage.getItem("athar:mushaf-page")) || 1));
   let surahNameCache = new Map();
   let touchStart = null;
+  let longPressTimer = null;
+  let longPressTriggered = false;
   const pageName = (n) => String(n).padStart(3, "0");
   const savedBookmark = () => Number(localStorage.getItem("athar:mushaf-bookmark")) || 0;
 
@@ -105,7 +107,25 @@
     if (event.target.closest(".ayahPolygon")) return;
     view.classList.toggle("chrome-hidden");
   });
+  $("mushaf-page-lines").addEventListener("pointerdown", (event) => {
+    const polygon = event.target.closest(".ayahPolygon");
+    if (!polygon) return;
+    longPressTriggered = false;
+    const selected = { surah: Number(polygon.getAttribute("surah")), ayah: Number(polygon.getAttribute("ayah")) };
+    longPressTimer = window.setTimeout(() => {
+      longPressTriggered = true;
+      close();
+      window.dispatchEvent(new CustomEvent("mushaf:open-tafsir", { detail: selected }));
+    }, 650);
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach((type) => {
+    $("mushaf-page-lines").addEventListener(type, () => {
+      if (longPressTimer) window.clearTimeout(longPressTimer);
+      longPressTimer = null;
+    });
+  });
   $("mushaf-page-lines").addEventListener("click", (event) => {
+    if (longPressTriggered) { longPressTriggered = false; event.preventDefault(); return; }
     const polygon = event.target.closest(".ayahPolygon");
     if (!polygon) return;
     $("mushaf-page-lines").querySelectorAll(".ayahPolygon.on").forEach((node) => node.classList.remove("on"));
