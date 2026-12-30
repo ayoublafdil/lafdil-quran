@@ -630,6 +630,61 @@
     });
   }
 
+
+  function initAuth() {
+    const authScreen = $("#auth-screen");
+    const googleButton = $("#google-signin");
+    const guestButton = $("#guest-signin");
+    const note = $("#auth-note");
+    const nameNode = $("#auth-user-name");
+    const avatarNode = $("#auth-avatar");
+    const logoutButton = $("#auth-logout");
+
+    const applySession = (session) => {
+      const active = Boolean(session && session.name);
+      document.body.classList.toggle("auth-locked", !active);
+      if (authScreen) authScreen.hidden = active;
+      if (nameNode) nameNode.textContent = active ? session.name : "زائر";
+      if (avatarNode) avatarNode.textContent = active ? session.name.trim().charAt(0) : "ز";
+    };
+
+    const saved = storage.get("authSession", null);
+    applySession(saved);
+
+    const createDemoSession = (provider) => {
+      const session = {
+        name: provider === "guest" ? "زائر" : "مستخدم أثَر",
+        provider,
+        createdAt: Date.now()
+      };
+      storage.set("authSession", session);
+      applySession(session);
+      if (note) note.textContent = provider === "guest"
+        ? "أهلاً بك! يمكنك استخدام التطبيق كزائر."
+        : "تم إنشاء جلسة تجريبية محلية. لم يتم الاتصال بخوادم Google أو مشاركة بياناتك.";
+    };
+
+    if (googleButton) googleButton.addEventListener("click", () => {
+      googleButton.disabled = true;
+      const label = googleButton.querySelector("span");
+      const original = label ? label.textContent : "";
+      if (label) label.textContent = "جارٍ إعداد الجلسة التجريبية…";
+      window.setTimeout(() => {
+        createDemoSession("google-demo");
+        googleButton.disabled = false;
+        if (label) label.textContent = original;
+      }, 550);
+    });
+
+    if (guestButton) guestButton.addEventListener("click", () => createDemoSession("guest"));
+
+    if (logoutButton) logoutButton.addEventListener("click", () => {
+      storage.set("authSession", null);
+      applySession(null);
+      if (note) note.textContent = "تم إنهاء الجلسة المحلية. يمكنك الدخول مجدداً أو المتابعة كزائر.";
+    });
+  }
+
   function dismissSplash() {
     const splash = $("#splash-screen");
     if (!splash || splash.dataset.leaving === "true") return;
@@ -650,6 +705,7 @@
           piece.removeAttribute("role");
           piece.removeAttribute("aria-label");
           piece.className = "splash-fragment";
+          piece.style.background = getComputedStyle(splash).background;
 
           const left = (column / columns) * 100;
           const right = ((column + 1) / columns) * 100;
@@ -678,11 +734,11 @@
         }
       }
       document.body.append(layer);
-      window.setTimeout(() => layer.remove(), 1900);
+      window.setTimeout(() => layer.remove(), 1350);
     }
 
     splash.classList.add("is-leaving");
-    window.setTimeout(() => splash.remove(), 700);
+    window.setTimeout(() => splash.remove(), 320);
   }
 
   function showSplash() {
@@ -695,7 +751,7 @@
     splash.setAttribute("aria-label", "مرحباً بك في أثَر");
     splash.innerHTML = '<div class="splash-glow" aria-hidden="true"></div><div class="splash-content"><div class="splash-emblem"><span>أثَر</span></div><h1>أثَر</h1><p>رفيقك إلى القرآن والشعر والمعرفة</p><small>نورٌ يبقى وأثرٌ لا يزول</small></div>';
     document.body.append(splash);
-    window.setTimeout(dismissSplash, 4000);
+    window.setTimeout(dismissSplash, 1100);
   }
 
 
