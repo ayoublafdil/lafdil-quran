@@ -97,14 +97,14 @@
     });
 
     const copy = {
-      reader: ["المصحف الشريف", "قراءة هادئة، وتلاوة متقنة، ومراجعة مستمرة."],
+      reader: ["المصحف الشريف", "قراءة هادئة، وتلاوة متقنة، ومراجعة مستمرة."],\n      khatma: ["الورد الحالي", "ختمتك القرآنية وخطتك اليومية."],
       hifz: ["مختبر الحفظ", "استدعاء نشط للآيات ومراجعة تساعد على تثبيت الحفظ."],
       challenge: ["التحديات القرآنية", "اختبر استحضارك للآيات واجمع النقاط مع كل إجابة صحيحة."],
       poetry: ["ديوان الشعر العربي", "مختارات شعرية مشروحة، مع توضيح نسبة النصوص."]
     }[name];
     $("#view-title").textContent = copy[0];
     $("#view-subtitle").textContent = copy[1];
-    if (name === "poetry") renderPoet(poems[0]?.poet || "");
+    if (name === "poetry") renderPoet(poems[0]?.poet || "");\n    if (name === "khatma") renderKhatma();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -170,47 +170,117 @@
     return name + " · آية " + position.ayah;
   }
 
-  function renderKhatma() {
+  let khatmaMetadataPromise = null;
+  let khatmaMetadata = null;
+
+  async function loadKhatmaMetadata() {
+    if (khatmaMetadata) return khatmaMetadata;
+    if (!khatmaMetadataPromise) {
+      khatmaMetadataPromise = getJSON(API + "/quran/quran-uthmani").then((edition) => {
+        if (!edition || !Array.isArray(edition.surahs)) throw new Error("Quran metadata is unavailable");
+        const verses = [];
+        edition.surahs.forEach((surah) => {
+          surah.ayahs.forEach((ayah) => verses.push({
+            number: ayah.number,
+            numberInSurah: ayah.numberInSurah,
+            juz: ayah.juz,
+            page: ayah.page,
+            text: ayah.text,
+            surahNumber: surah.number,
+            surahName: surah.name
+          }));
+        });
+        if (verses.length !== QURAN_TOTAL_AYAHS || verses.some((ayah) => !ayah.juz || !ayah.page)) {
+          throw new Error("Incomplete Quran metadata");
+        }
+        khatmaMetadata = verses;
+        return verses;
+      }).catch((error) => {
+        khatmaMetadataPromise = null;
+        throw error;
+      });
+    }
+    return khatmaMetadataPromise;
+  }
+
+  function khatmaVerseLabel(ayah) {
+    return "سورة " + ayah.surahName.replace(/^سورة\\s*/, "") +
+      " · آية " + ayah.numberInSurah + " · صفحة " + ayah.page;
+  }
+
+  async function renderKhatma() {
     const plan = khatmaPlan();
     const setup = $("#khatma-setup");
     const actions = $("#khatma-actions");
-    const stats = $("#khatma-stats");
+    const current = $("#khatma-current");
     const fill = $("#khatma-progress-fill");
     const progress = $("#khatma-progress");
     if (!plan) {
       setup.hidden = false;
       actions.hidden = true;
-      stats.hidden = true;
+      current.innerHTML = '<p class="khatma-empty">لم تبدأ ختمتك بعد. اختر المدة للبدء.</p>';
       $("#khatma-progress-label").textContent = "لم تبدأ الختمة بعد";
       $("#khatma-progress-percent").textContent = "0%";
+      $("#khatma-previous-wirds").textContent = "0";
+      $("#khatma-upcoming-wirds").textContent = "0";
       $("#khatma-wird").textContent = "اختر المدة المناسبة لك، وابدأ رحلتك.";
       fill.style.width = "0%";
       progress.setAttribute("aria-valuenow", "0");
       return;
     }
-    const percent = Math.round((plan.completed / QURAN_TOTAL_AYAHS) * 1000) / 10;
     setup.hidden = true;
-    actions.hidden = false;
-    stats.hidden = false;
-    $("#khatma-progress-label").textContent = "أتممت " + plan.completed.toLocaleString("ar") + " من " + QURAN_TOTAL_AYAHS.toLocaleString("ar") + " آية";
-    $("#khatma-progress-percent").textContent = percent + "%";
-    fill.style.width = percent + "%";
-    progress.setAttribute("aria-valuenow", String(percent));
-    $("#khatma-day").textContent = plan.day.toLocaleString("ar");
-    $("#khatma-streak").textContent = String(Number(state.khatma.streak) || 0).toLocaleString("ar");
-    $("#khatma-duration-label").textContent = plan.duration + " يوماً";
-    if (plan.completed >= QURAN_TOTAL_AYAHS) {
-      $("#khatma-wird").textContent = "أتممت ختم القرآن الكريم. تقبّل الله منك.";
-      $("#khatma-start-reading").disabled = true;
-      $("#khatma-complete-wird").disabled = true;
-    } else if (plan.doneToday) {
-      $("#khatma-wird").textContent = "أتممت ورد اليوم. بارك الله في وقتك، نلتقي غداً.";
-      $("#khatma-start-reading").disabled = false;
-      $("#khatma-complete-wird").disabled = true;
-    } else {
-      $("#khatma-wird").textContent = "ورد اليوم: من " + describeGlobalAyah(plan.start) + " إلى " + describeGlobalAyah(plan.end) + " — قُسّم المتبقي على الأيام القادمة.";
-      $("#khatma-start-reading").disabled = false;
-      $("#khatma-complete-wird").disabled = false;
+    current.innerHTML = '<p class="khatma-loading">جارٍ تحميل بيانات الأجزاء والصفحات من المصحف…</p>';
+    try {
+      const verses = await loadKhatmaMetadata();
+      const first = verses[plan.start - 1];
+      const last = verses[plan.end - 1];
+      if (!first || !last) throw new Error("Wird range is outside Quran metadata");
+      current.replaceChildren();
+      const juz = document.createElement("p");
+      juz.className = "khatma-juz";
+      juz.textContent = "الجزء " + first.juz.toLocaleString("ar");
+      const verseTitle = document.createElement("p");
+      verseTitle.className = "khatma-first-label";
+      verseTitle.textContent = "بداية أول آية في الورد";
+      const verseText = document.createElement("p");
+      verseText.className = "khatma-first-ayah";
+      verseText.textContent = first.text;
+      const range = document.createElement("div");
+      range.className = "khatma-range";
+      const from = document.createElement("p");
+      from.textContent = "من " + khatmaVerseLabel(first);
+      const to = document.createElement("p");
+      to.textContent = "إلى " + khatmaVerseLabel(last);
+      range.append(from, to);
+      current.append(juz, verseTitle, verseText, range);
+
+      const percent = Math.round((plan.completed / QURAN_TOTAL_AYAHS) * 1000) / 10;
+      $("#khatma-progress-label").textContent = "أتممت " + plan.completed.toLocaleString("ar") + " من " + QURAN_TOTAL_AYAHS.toLocaleString("ar") + " آية";
+      $("#khatma-progress-percent").textContent = percent + "%";
+      fill.style.width = percent + "%";
+      progress.setAttribute("aria-valuenow", String(percent));
+      const baseWirdSize = Math.ceil(QURAN_TOTAL_AYAHS / plan.duration);
+      const previous = Math.min(plan.duration, Math.floor(plan.completed / baseWirdSize));
+      $("#khatma-previous-wirds").textContent = previous.toLocaleString("ar");
+      $("#khatma-upcoming-wirds").textContent = Math.max(0, plan.duration - previous - (plan.completed >= QURAN_TOTAL_AYAHS ? 0 : 1)).toLocaleString("ar");
+      if (plan.completed >= QURAN_TOTAL_AYAHS) {
+        $("#khatma-wird").textContent = "أتممت ختم القرآن الكريم. تقبّل الله منك.";
+        $("#khatma-start-reading").disabled = true;
+        $("#khatma-complete-wird").disabled = true;
+      } else if (plan.doneToday) {
+        $("#khatma-wird").textContent = "أتممت ورد اليوم. بارك الله في وقتك، والورد التالي سيكون متاحاً غداً.";
+        $("#khatma-start-reading").disabled = false;
+        $("#khatma-complete-wird").disabled = true;
+      } else {
+        $("#khatma-wird").textContent = "الورد رقم " + plan.day.toLocaleString("ar") + " من " + plan.duration.toLocaleString("ar");
+        $("#khatma-start-reading").disabled = false;
+        $("#khatma-complete-wird").disabled = false;
+      }
+      actions.hidden = false;
+    } catch (error) {
+      current.innerHTML = '<p class="khatma-error">تعذر تحميل بيانات الأجزاء والصفحات. تحقق من الاتصال ثم أعد فتح ختمتي.</p>';
+      actions.hidden = true;
+      showToast("تعذر تحميل بيانات المصحف اللازمة للختمة.");
     }
   }
 
@@ -234,15 +304,22 @@
     showToast("بدأت ختمتك. جعلها الله رحلة مباركة.");
   }
 
-  function startKhatmaReading() {
+  async function startKhatmaReading() {
     const plan = khatmaPlan();
     if (!plan || plan.completed >= QURAN_TOTAL_AYAHS) return;
-    const saved = storage.get("position", null);
-    const target = saved && saved.surah && saved.ayah
-      ? { surah: Number(saved.surah), ayah: Number(saved.ayah) }
-      : globalAyahPosition(plan.start);
+    const verses = await loadKhatmaMetadata().catch(() => null);
+    const first = verses && verses[plan.start - 1];
+    if (!first) {
+      showToast("تعذر تحديد بداية الورد من بيانات المصحف.");
+      return;
+    }
     switchView("reader");
-    loadSurah(target.surah, target.ayah);
+    await loadSurah(first.surahNumber, first.numberInSurah);
+    const target = $("#ayah-list").querySelectorAll(".ayah-unit")[first.numberInSurah - 1];
+    if (target) {
+      target.classList.add("khatma-ayah-highlight");
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
   }
 
   function completeKhatmaWird() {
