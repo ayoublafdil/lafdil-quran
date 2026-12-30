@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="style.css?v=25">
   <script src="poetry-data.js?v=30" defer></script>
   <script src="script.js?v=32" defer></script>
+  <script src="mushaf-pages.js?v=1" defer></script>
 </head>
 <body class="auth-locked" data-view="reader">
   <section class="auth-screen" id="auth-screen" aria-labelledby="auth-title">
@@ -108,6 +109,7 @@
           <option value="ar.hudhaify">علي الحذيفي</option>
         </select></label>
         <button class="primary-button" id="play-surah" type="button">▶ تلاوة السورة</button>
+        <button class="secondary-button mushaf-open-button" id="mushaf-open" type="button">فتح صفحة المصحف</button>
         <form class="search-form" id="quran-search-form" role="search">
           <label class="field"><span>البحث في القرآن</span><input id="quran-search" type="search" placeholder="كلمة أو عبارة قرآنية" autocomplete="off"></label>
           <button class="secondary-button" id="search-button" type="submit">بحث</button>
@@ -218,6 +220,27 @@
     </nav>
   </main>
 
+
+  <section class="mushaf-pages-view" id="mushaf-pages-view" aria-label="صفحة المصحف" hidden>
+    <header class="mushaf-pages-header">
+      <button type="button" id="mushaf-pages-back" aria-label="رجوع">‹</button>
+      <div class="mushaf-pages-heading"><strong id="mushaf-pages-surah">المصحف الشريف</strong><small id="mushaf-pages-meta">صفحة 1 · الجزء 1</small></div>
+      <button type="button" id="mushaf-pages-bookmark" aria-label="حفظ العلامة" title="علامة">☆</button>
+      <button type="button" id="mushaf-pages-settings-toggle" aria-label="الإعدادات">⚙</button>
+    </header>
+    <div class="mushaf-pages-settings" id="mushaf-pages-settings" hidden>
+      <label>حجم الخط <input id="mushaf-pages-font-size" type="range" min="20" max="38" value="27"></label>
+      <button type="button" id="mushaf-pages-theme">تبديل لون الصفحة</button>
+    </div>
+    <main class="mushaf-page-paper" id="mushaf-page-paper" dir="rtl" aria-live="polite">
+      <div class="mushaf-page-lines" id="mushaf-page-lines"><p>جارٍ تحميل صفحة المصحف…</p></div>
+    </main>
+    <footer class="mushaf-pages-footer">
+      <button type="button" id="mushaf-pages-prev" aria-label="الصفحة السابقة">السابق</button>
+      <label class="mushaf-pages-range"><span id="mushaf-pages-current">1</span><input id="mushaf-pages-slider" type="range" min="1" max="604" value="1"><span>604</span></label>
+      <button type="button" id="mushaf-pages-next" aria-label="الصفحة التالية">التالي</button>
+    </footer>
+  </section>
   <div class="audio-dock card" id="audio-player">
     <div class="audio-now-playing"><strong id="audio-title">اختر سورة للاستماع</strong><small id="audio-reciter-name">مشاري العفاسي</small></div>
     <div class="audio-controls">
