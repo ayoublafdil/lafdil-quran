@@ -556,3 +556,5 @@ body.dark .khatma-stats>div{background:#17251b}
   .khatma-actions{gap:7px}
   .khatma-actions button{padding:10px 9px;font-size:12px}
 }
+
+.search-results{margin:12px 0 16px;padding:12px;display:grid;gap:8px}.search-results[hidden]{display:none!important}.search-count{margin:0;color:var(--muted);font-size:12px;font-weight:800}.search-result{display:grid;gap:5px;width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:var(--surface-soft);color:var(--ink);text-align:right}.search-result strong{color:var(--green);font-size:12px}.search-snippet{font-family:var(--quran);font-size:16px;line-height:2;color:var(--ink)}.search-snippet mark{padding:0 2px;border-radius:4px;background:#f4d77d;color:#382b0c;font-weight:800}.search-more{justify-self:center;min-width:130px;margin-top:4px}.search-hit{outline:3px solid #d9b45c!important;outline-offset:3px;box-shadow:0 0 0 6px rgba(217,180,92,.16)!important;scroll-margin:120px}.hifz-search-form{grid-column:1/-1;width:100%}.hifz-search-form .field{flex:1;min-width:0}
