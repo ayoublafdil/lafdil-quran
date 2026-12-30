@@ -102,7 +102,7 @@ body.dark .poem-audio-card{background:linear-gradient(135deg,#223328,#1b2a20)}
 body.dark .poem-audio-library-link{background:#293a2d;color:var(--green);border-color:var(--line)}
 .poem-content{min-width:0}.poetry-card{padding:20px;margin:0 0 12px;border:1px solid var(--gold-soft);border-radius:14px;background:var(--surface)}
 .poetry-card h3{margin:0;color:var(--green);font-family:var(--poetry);font-size:23px}.poetry-card .poet-name{color:var(--gold);font-size:12px}
-.poem-verse{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:11px 3px;border-bottom:1px solid var(--line);font-family:var(--poetry);font-size:21px;text-align:center}
+.poem-verse{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:13px 3px;border-bottom:1px solid var(--line);font-family:var(--poetry);font-size:25px;line-height:1.9;text-align:center}
 .verse-explain{padding:7px 4px 12px;color:var(--muted);font-size:13px}
 .poem-video{display:block;width:100%;max-width:720px;aspect-ratio:16/9;margin:14px auto;border:0;border-radius:12px;background:#111}
 .poem-audio-link{display:inline-flex;margin:10px 0;padding:8px 13px;border:1px solid var(--gold-soft);border-radius:9px;background:#f5f0e5;color:var(--green);text-decoration:none;font-weight:700}
@@ -174,7 +174,7 @@ body.dark .tafsir-drawer{background:var(--surface)}
   .challenge-panel{padding:13px}.challenge-toolbar{align-items:stretch;flex-direction:column}.challenge-toolbar .field{width:100%}
   .challenge-question{font-size:23px;padding:14px}
   .poet-list{grid-template-columns:1fr 1fr}.poet-button{font-size:12px;padding:8px}
-  .poetry-card{padding:15px}.poem-verse{grid-template-columns:1fr;gap:2px;font-size:19px}
+  .poetry-card{padding:15px}.poem-verse{grid-template-columns:1fr;gap:2px;font-size:22px;line-height:2}
   .audio-dock{bottom:6px;width:calc(100% - 12px);padding:8px 10px;gap:6px}
   .audio-now-playing strong{font-size:11px}.audio-now-playing small{font-size:10px}
   .audio-controls{gap:4px}.audio-control{font-size:15px}.audio-play{width:34px;height:34px}
