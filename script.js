@@ -70,11 +70,96 @@
     })[character]);
   }
 
+  const CHALLENGE_LEVELS = [
+    { name: "مبتدئ", points: 0 },
+    { name: "مجتهد", points: 500 },
+    { name: "متقن", points: 1500 },
+    { name: "حافظ متميز", points: 4000 }
+  ];
+
+  function getChallengeLevel(points) {
+    let index = 0;
+    CHALLENGE_LEVELS.forEach((level, i) => { if (points >= level.points) index = i; });
+    const current = CHALLENGE_LEVELS[index];
+    const next = CHALLENGE_LEVELS[index + 1] || null;
+    const progress = next
+      ? Math.max(0, Math.min(100, ((points - current.points) / (next.points - current.points)) * 100))
+      : 100;
+    return { current, next, progress };
+  }
+
+  function updateChallengeLevel() {
+    const info = getChallengeLevel(state.points);
+    const fill = $("#challenge-level-progress-fill");
+    if (!fill) return;
+    $("#challenge-level-name").textContent = info.current.name;
+    $("#challenge-level-current").textContent = state.points.toLocaleString("ar") + " نقطة";
+    $("#challenge-level-next").textContent = info.next
+      ? (info.next.points - state.points).toLocaleString("ar") + " نقطة للمستوى التالي"
+      : "وصلت إلى أعلى مستوى";
+    fill.style.width = info.progress + "%";
+    const track = fill.parentElement;
+    if (track) {
+      track.setAttribute("role", "progressbar");
+      track.setAttribute("aria-valuemin", "0");
+      track.setAttribute("aria-valuemax", "100");
+      track.setAttribute("aria-valuenow", String(Math.round(info.progress)));
+    }
+  }
+
   function setPoints(value) {
+    const previous = state.points;
+    const previousLevel = getChallengeLevel(previous).current.name;
     state.points = Math.max(0, Number(value) || 0);
     storage.set("points", state.points);
-    $("#points-total").textContent = state.points;
-    $("#challenge-points").textContent = state.points;
+    $("#points-total").textContent = state.points.toLocaleString("ar");
+    $("#challenge-points").textContent = state.points.toLocaleString("ar");
+    updateChallengeLevel();
+    if (state.points > previous) {
+      [$(".points-pill"), $("#challenge-points")].forEach((node) => {
+        if (!node) return;
+        node.classList.remove("points-earned");
+        void node.offsetWidth;
+        node.classList.add("points-earned");
+      });
+    }
+    const newLevel = getChallengeLevel(state.points).current.name;
+    const promoted = newLevel !== previousLevel && state.points > previous;
+    if (promoted) {
+      const card = $("#challenge-level-card");
+      if (card) {
+        card.classList.remove("level-up");
+        void card.offsetWidth;
+        card.classList.add("level-up");
+      }
+    }
+    return { promoted, level: newLevel };
+  }
+
+  function localDateKey() {
+    const now = new Date();
+    return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+  }
+
+  function getDailyChallenge() {
+    const saved = storage.get("challengeDaily", null);
+    const today = localDateKey();
+    if (!saved || saved.date !== today) return { date: today, count: 0, claimed: false };
+    return {
+      date: today,
+      count: Math.max(0, Math.min(10, Number(saved.count) || 0)),
+      claimed: Boolean(saved.claimed)
+    };
+  }
+
+  function renderDailyChallenge(daily = getDailyChallenge()) {
+    const count = $("#challenge-daily-count");
+    if (!count) return;
+    count.textContent = daily.count + " / 10";
+    $("#challenge-daily-progress-fill").style.width = (daily.count * 10) + "%";
+    $("#challenge-daily-status").textContent = daily.claimed
+      ? "أحسنت! حصلت على مكافأة اليوم."
+      : "تبقّى " + (10 - daily.count) + " إجابات صحيحة للمكافأة.";
   }
 
   function switchView(name) {
@@ -767,6 +852,7 @@
   }
 
   function renderChallenge(surahName, question, options) {
+    state.challenge.startedAt = Date.now();
     const root = $("#challenge-content");
     root.replaceChildren();
     const label = document.createElement("p");
@@ -799,8 +885,28 @@
       state.streak += 1;
       storage.set("correctAnswers", state.correctAnswers);
       $("#correct-answers").textContent = state.correctAnswers;
-      setPoints(state.points + 10);
-      showToast("إجابة صحيحة! أضيفت 10 نقاط.");
+
+      const elapsedSeconds = (Date.now() - state.challenge.startedAt) / 1000;
+      const speedBonus = elapsedSeconds <= 10 ? 5 : 0;
+      const multiplier = state.streak >= 5 ? 3 : state.streak >= 3 ? 2 : 1;
+      const earned = (10 + speedBonus) * multiplier;
+
+      const daily = getDailyChallenge();
+      daily.count = Math.min(10, daily.count + 1);
+      let dailyBonus = 0;
+      if (daily.count >= 10 && !daily.claimed) {
+        daily.claimed = true;
+        dailyBonus = 50;
+      }
+      storage.set("challengeDaily", daily);
+      renderDailyChallenge(daily);
+
+      const pointResult = setPoints(state.points + earned + dailyBonus);
+      const details = "أحسنت! +" + earned + " نقطة" +
+        (speedBonus ? " (تشمل مكافأة السرعة)" : "") +
+        (multiplier > 1 ? " · مضاعف ×" + multiplier : "") +
+        (dailyBonus ? " · ومكافأة يومية +50" : "");
+      showToast(details + (pointResult.promoted ? " · ترقية إلى " + pointResult.level : ""));
     } else {
       selectedButton.classList.add("wrong");
       state.streak = 0;
@@ -1506,6 +1612,7 @@
     setPoints(state.points);
     $("#correct-answers").textContent = state.correctAnswers;
     $("#challenge-streak").textContent = "0";
+    renderDailyChallenge();
     $("#audio-reciter-name").textContent = reciters[$("#reciter-select").value] || "القارئ المختار";
     const saved = storage.get("position", null);
     if (saved) $("#last-position-label").textContent = (saved.name || "").replace(/^سورة\s*/, "") + " · آية " + saved.ayah;
