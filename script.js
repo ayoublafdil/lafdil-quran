@@ -764,40 +764,73 @@
     layer.className = "splash-shatter-layer";
     layer.setAttribute("aria-hidden", "true");
 
-    const columns = window.innerWidth < 480 ? 8 : 10;
-    const rows = 7;
-    const points = [];
-    for (let row = 0; row <= rows; row++) {
-      points[row] = [];
-      for (let col = 0; col <= columns; col++) {
-        const jitterX = col === 0 || col === columns ? 0 : (Math.random() - .5) * 3.2;
-        const jitterY = row === 0 || row === rows ? 0 : (Math.random() - .5) * 3.2;
-        points[row][col] = { x: col / columns * 100 + jitterX, y: row / rows * 100 + jitterY };
-      }
-    }
+    // Voronoi tessellation: organic, irregular glass-like particles instead of a grid.
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const particleCount = width < 480 ? 145 : 205;
+    const seeds = Array.from({ length: particleCount }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height
+    }));
 
-    for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < columns; col++) {
-        const a = points[row][col], b = points[row][col + 1];
-        const c = points[row + 1][col + 1], d = points[row + 1][col];
-        const centerX = (col + .5) / columns - .5;
-        const centerY = (row + .5) / rows - .5;
-        const direction = Math.atan2(centerY, centerX);
-        const distance = 130 + Math.random() * 210;
-        const piece = document.createElement("i");
-        piece.className = "splash-shard";
-        piece.style.backgroundImage = 'url("' + image + '")';
-        piece.style.clipPath = "polygon(" + a.x + "% " + a.y + "%," + b.x + "% " + b.y + "%," + c.x + "% " + c.y + "%," + d.x + "% " + d.y + "%)";
-        piece.style.setProperty("--shard-x", (Math.cos(direction) * distance + (Math.random() - .5) * 75) + "px");
-        piece.style.setProperty("--shard-y", (Math.sin(direction) * distance + 95 + Math.random() * 125) + "px");
-        piece.style.setProperty("--shard-rx", ((Math.random() - .5) * 115) + "deg");
-        piece.style.setProperty("--shard-ry", ((Math.random() - .5) * 115) + "deg");
-        piece.style.setProperty("--shard-rz", ((Math.random() - .5) * 100) + "deg");
-        piece.style.setProperty("--shard-delay", (Math.random() * 115) + "ms");
-        piece.style.setProperty("--shard-duration", (900 + Math.random() * 240) + "ms");
-        layer.append(piece);
+    const clipToBisector = (polygon, a, b) => {
+      const nx = 2 * (b.x - a.x);
+      const ny = 2 * (b.y - a.y);
+      const limit = b.x * b.x + b.y * b.y - a.x * a.x - a.y * a.y;
+      const result = [];
+      for (let i = 0; i < polygon.length; i++) {
+        const current = polygon[i];
+        const next = polygon[(i + 1) % polygon.length];
+        const currentValue = nx * current.x + ny * current.y - limit;
+        const nextValue = nx * next.x + ny * next.y - limit;
+        const currentInside = currentValue <= 0;
+        const nextInside = nextValue <= 0;
+        if (currentInside) result.push(current);
+        if (currentInside !== nextInside) {
+          const t = currentValue / (currentValue - nextValue);
+          result.push({
+            x: current.x + (next.x - current.x) * t,
+            y: current.y + (next.y - current.y) * t
+          });
+        }
       }
-    }
+      return result;
+    };
+
+    seeds.forEach((seed, index) => {
+      let polygon = [
+        { x: 0, y: 0 }, { x: width, y: 0 },
+        { x: width, y: height }, { x: 0, y: height }
+      ];
+      for (let j = 0; j < seeds.length && polygon.length; j++) {
+        if (j !== index) polygon = clipToBisector(polygon, seed, seeds[j]);
+      }
+      if (polygon.length < 3) return;
+
+      const centroid = polygon.reduce((sum, point) => ({
+        x: sum.x + point.x / polygon.length,
+        y: sum.y + point.y / polygon.length
+      }), { x: 0, y: 0 });
+      const angle = Math.atan2(centroid.y - height / 2, centroid.x - width / 2);
+      const distance = 110 + Math.random() * 260;
+      const points = polygon.map(point =>
+        (point.x / width * 100).toFixed(3) + "% " +
+        (point.y / height * 100).toFixed(3) + "%"
+      ).join(",");
+      const piece = document.createElement("i");
+      piece.className = "splash-shard";
+      piece.style.backgroundImage = 'url("' + image + '")';
+      piece.style.clipPath = "polygon(" + points + ")";
+      piece.style.transformOrigin = centroid.x + "px " + centroid.y + "px";
+      piece.style.setProperty("--shard-x", (Math.cos(angle) * distance + (Math.random() - .5) * 125) + "px");
+      piece.style.setProperty("--shard-y", (Math.sin(angle) * distance + (Math.random() - .5) * 180 + 75) + "px");
+      piece.style.setProperty("--shard-rx", ((Math.random() - .5) * 180) + "deg");
+      piece.style.setProperty("--shard-ry", ((Math.random() - .5) * 180) + "deg");
+      piece.style.setProperty("--shard-rz", ((Math.random() - .5) * 150) + "deg");
+      piece.style.setProperty("--shard-delay", (Math.random() * 150) + "ms");
+      piece.style.setProperty("--shard-duration", (950 + Math.random() * 350) + "ms");
+      layer.append(piece);
+    });
     document.body.append(layer);
     window.setTimeout(() => layer.remove(), 1450);
     return layer;
