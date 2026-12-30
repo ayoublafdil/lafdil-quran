@@ -749,6 +749,8 @@
   }
 
   async function init() {
+    // Ensure the initial splash always dismisses, independently of API loading.
+    window.setTimeout(dismissSplash, 1300);
     buildPoetList();
     bindEvents();
     setPoints(state.points);
