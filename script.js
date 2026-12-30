@@ -823,7 +823,7 @@
     splash.setAttribute("aria-label", "مرحباً بك في أثَر");
     splash.innerHTML = '<div class="splash-glow" aria-hidden="true"></div><div class="splash-content"><div class="splash-emblem"><span>أثَر</span></div><h1>أثَر</h1><p>رفيقك إلى القرآن والشعر والمعرفة</p><small>نورٌ يبقى وأثرٌ لا يزول</small></div>';
     document.body.append(splash);
-    window.setTimeout(dismissSplash, 1100);
+    window.setTimeout(dismissSplash, 5000);
   }
 
 
