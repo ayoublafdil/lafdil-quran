@@ -576,6 +576,19 @@
     }
   }
 
+  window.addEventListener("mushaf:open-tafsir", async (event) => {
+    const selected = event.detail || {};
+    const surah = Number(selected.surah);
+    const ayahNumber = Number(selected.ayah);
+    if (!surah || !ayahNumber) return;
+    try {
+      const ayah = await getJSON(API + "/ayah/" + surah + ":" + ayahNumber + "/quran-uthmani");
+      await openTafsir(ayah);
+    } catch (error) {
+      showToast("تعذر تحميل الآية لفتح تفسيرها.");
+    }
+  });
+
   function closeTafsir() {
     $("#drawer-backdrop").hidden = true;
     $("#tafsir-drawer").classList.remove("open");
