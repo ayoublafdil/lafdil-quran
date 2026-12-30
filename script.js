@@ -292,13 +292,17 @@
     const words = text.split(/\s+/);
     const indices = [];
     for (let i = 0; i < words.length; i++) indices.push(i);
-    const count = mode === "first" ? Math.max(0, words.length - 1) :
-      Math.max(1, Math.floor(words.length * Number(mode) / 100));
-    for (let i = indices.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [indices[i], indices[j]] = [indices[j], indices[i]];
+    const hidden = new Set();
+    if (mode === "first") {
+      for (let i = 1; i < words.length; i++) hidden.add(i);
+    } else {
+      const count = Math.max(1, Math.floor(words.length * Number(mode) / 100));
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      indices.slice(0, count).forEach((index) => hidden.add(index));
     }
-    const hidden = new Set(indices.slice(0, count));
     return words.map((word, index) => {
       if (!hidden.has(index)) return escapeHTML(word);
       return '<button type="button" class="hidden-word" data-word="' + escapeHTML(word) +
