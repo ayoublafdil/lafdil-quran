@@ -72,8 +72,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .hifz-content{margin-top:15px}.hifz-content .empty-state{margin:0}
 .hifz-ayah{margin:12px 0;padding:18px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
 .hifz-text{font-family:var(--quran);font-size:25px;line-height:2.2}
-.hidden-word{display:inline-block;min-width:38px;margin:0 2px;border-bottom:2px dotted var(--gold);color:transparent;cursor:pointer;user-select:none}
-.hidden-word.revealed{color:var(--green);border:0}
+.hidden-word{display:inline;min-width:0;margin:0 2px;padding:0 5px;border:0;border-radius:5px;background:linear-gradient(135deg,#e8e3d8,#f1ede5);box-shadow:inset 0 -2px 0 rgba(166,124,55,.55);color:transparent;-webkit-text-fill-color:transparent;text-shadow:0 0 0 #a67c37;cursor:pointer;user-select:none;vertical-align:baseline;transition:background .2s,box-shadow .2s}
+.hidden-word:hover{background:#e4dccb;box-shadow:inset 0 -2px 0 var(--gold)}
+.hidden-word.revealed{padding:0 2px;background:transparent;box-shadow:none;color:var(--green);-webkit-text-fill-color:var(--green);text-shadow:none}
 .self-rate{display:flex;gap:8px;margin-top:12px}.self-rate button{padding:7px 13px;border:1px solid var(--line);border-radius:8px;background:var(--surface-soft);color:var(--green)}
 .challenge-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
 .stat-card{padding:14px 17px}.stat-card span,.stat-card strong{display:block}.stat-card span{color:var(--muted);font-size:12px}.stat-card strong{color:var(--green);font-size:27px}
