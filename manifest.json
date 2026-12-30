@@ -1,1 +1,1 @@
-{"name":"أثَر | قرآن وشعر ومعرفة","short_name":"أثَر","lang":"ar","dir":"rtl","start_url":"./","scope":"./","display":"standalone","background_color":"#09251f","theme_color":"#0c3c32","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
+{"name":"أثَر | قرآن وشعر ومعرفة","short_name":"أثَر","id":"./","lang":"ar","dir":"rtl","start_url":"./?source=pwa","scope":"./","display":"standalone","background_color":"#09251f","theme_color":"#0c3c32","icons":[{"src":"icon.svg?v=2","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
