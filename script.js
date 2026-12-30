@@ -367,7 +367,7 @@
   let quranSearchShown = 20;
   function normalizeQuranToken(value) {
     return String(value || "").normalize("NFD")
-      .replace(/[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640\\uFEFF\\u200f\\u200e]/g, "")
+      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\uFEFF\u200f\u200e]/g, "")
       .replace(/الصلوة/g, "الصلاة").replace(/صلوة/g, "صلاة")
       .replace(/الزكوة/g, "الزكاة").replace(/زكوة/g, "زكاة")
       .replace(/الحيوة/g, "الحياة").replace(/حيوة/g, "حياة")
@@ -376,26 +376,28 @@
       .replace(/[۞۩۝]/g, "");
   }
   function normalizeQuranSearch(value) {
-    return String(value || "").split(/[\\s،؛؟!.,:؛()[\\]{}"'«»]+/u)
+    return String(value || "").split(/[\s،؛؟!.,:()[\]{}"'«»]+/u)
       .map(normalizeQuranToken).filter(Boolean).join(" ").trim();
   }
   function normalizedSearchMap(value) {
     const source = String(value || "");
-    const tokenPattern = /[^\\s،؛؟!.,:؛()[\\]{}"'«»۞۩۝]+/gu;
+    const tokenPattern = /[^\s،؛؟!.,:()[\]{}"'«»۞۩۝]+/gu;
     const tokens = [...source.matchAll(tokenPattern)];
     let normalized = "";
     const map = [];
-    tokens.forEach((match, tokenIndex) => {
+    let previousEnd = 0;
+    tokens.forEach(match => {
       const token = normalizeQuranToken(match[0]);
       if (!token) return;
       if (normalized) {
         normalized += " ";
-        map.push({ start: tokens[tokenIndex - 1].index + tokens[tokenIndex - 1][0].length, end: match.index });
+        map.push({ start: previousEnd, end: match.index });
       }
       for (const character of token) {
         normalized += character;
         map.push({ start: match.index, end: match.index + match[0].length });
       }
+      previousEnd = match.index + match[0].length;
     });
     return { normalized, map };
   }
