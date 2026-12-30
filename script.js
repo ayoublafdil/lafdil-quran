@@ -97,14 +97,16 @@
     });
 
     const copy = {
-      reader: ["المصحف الشريف", "قراءة هادئة، وتلاوة متقنة، ومراجعة مستمرة."],\n      khatma: ["الورد الحالي", "ختمتك القرآنية وخطتك اليومية."],
+      reader: ["المصحف الشريف", "قراءة هادئة، وتلاوة متقنة، ومراجعة مستمرة."],
+      khatma: ["الورد الحالي", "ختمتك القرآنية وخطتك اليومية."],
       hifz: ["مختبر الحفظ", "استدعاء نشط للآيات ومراجعة تساعد على تثبيت الحفظ."],
       challenge: ["التحديات القرآنية", "اختبر استحضارك للآيات واجمع النقاط مع كل إجابة صحيحة."],
       poetry: ["ديوان الشعر العربي", "مختارات شعرية مشروحة، مع توضيح نسبة النصوص."]
     }[name];
     $("#view-title").textContent = copy[0];
     $("#view-subtitle").textContent = copy[1];
-    if (name === "poetry") renderPoet(poems[0]?.poet || "");\n    if (name === "khatma") renderKhatma();
+    if (name === "poetry") renderPoet(poems[0]?.poet || "");
+    if (name === "khatma") renderKhatma();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
