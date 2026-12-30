@@ -58,3 +58,35 @@ body.dark .field input:focus,body.dark .field select:focus{box-shadow:0 0 0 3px 
 
 .poem-audio{display:block;width:100%;margin:14px 0 4px;accent-color:var(--green)}
 .poem-audio-note{margin:14px 0 4px;padding:10px 12px;border:1px dashed var(--gold-soft);border-radius:10px;color:var(--muted);font-size:12px;background:rgba(166,124,55,.045)}
+
+
+/* Poetry library: human recitations and responsive video embeds */
+.poem-video{
+  display:block;
+  width:100%;
+  max-width:760px;
+  aspect-ratio:16/9;
+  height:auto;
+  margin:16px auto 8px;
+  border:1px solid var(--border-color, rgba(176,145,83,.28));
+  border-radius:16px;
+  background:#111;
+}
+.poem-audio-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  margin:12px 0;
+  padding:10px 16px;
+  border-radius:12px;
+  color:var(--text-color, #24483d);
+  background:rgba(190,158,91,.14);
+  border:1px solid rgba(190,158,91,.35);
+  text-decoration:none;
+  font-weight:700;
+}
+.poem-audio-link:hover{background:rgba(190,158,91,.22)}
+.poetry-card .poem-audio-note{margin:12px 0;color:var(--muted-color, #777);font-size:.92rem}
+@media(max-width:600px){
+  .poem-video{border-radius:12px}
+}
