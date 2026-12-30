@@ -166,4 +166,11 @@ button{cursor:pointer}button.primary{background:var(--green);color:white}button:
  $("surahPicker").onchange=()=>{const s=surahs.find(x=>x.number===+$("surahPicker").value);if(s)setSurah(s);};
  window.addEventListener("beforeunload",stopMic);load();
 })();
-</script></body></html>
+</script><script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+    });
+  }
+</script>
+</body></html>
