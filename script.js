@@ -40,7 +40,8 @@
     challenge: null,
     audioUrl: "",
     searchTimer: null,
-    poemIndex: 0
+    poemIndex: 0,
+    audioRequestId: 0
   };
 
   const poems = Array.isArray(window.RAFIQ_POETRY) ? window.RAFIQ_POETRY : [];
@@ -176,6 +177,32 @@
     }
   }
 
+  async function loadReciters() {
+    const select = $("#reciter-select");
+    const previous = select.value;
+    try {
+      const editions = await getJSON(API + "/edition?format=audio&language=ar&type=versebyverse");
+      const available = editions.filter((edition) => edition.identifier && edition.name);
+      if (!available.length) throw new Error("No Arabic verse-by-verse audio editions");
+      select.replaceChildren();
+      available.forEach((edition) => {
+        reciters[edition.identifier] = edition.name;
+        select.add(new Option(edition.name, edition.identifier));
+      });
+      const preferred = available.find((edition) => edition.identifier === previous) ||
+        available.find((edition) => edition.identifier === "ar.alafasy") || available[0];
+      select.value = preferred.identifier;
+      $("#audio-reciter-name").textContent = preferred.name;
+    } catch (error) {
+      select.replaceChildren();
+      Object.entries(reciters).forEach(([identifier, name]) => {
+        select.add(new Option(name, identifier));
+      });
+      select.value = reciters[previous] ? previous : "ar.alafasy";
+      $("#audio-reciter-name").textContent = reciters[select.value] || "القارئ المختار";
+    }
+  }
+
   async function initSurahs() {
     try {
       state.surahs = await getJSON(API + "/surah");
@@ -250,34 +277,37 @@
     $("#tafsir-drawer").setAttribute("aria-hidden", "true");
   }
 
-  function audioURL(ayah, edition) {
-    const bitrate = ["ar.abdulbasit", "ar.sudais"].includes(edition) ? 192 : 128;
-    return "https://cdn.islamic.network/quran/audio/" + bitrate + "/" +
-      encodeURIComponent(edition) + "/" + ayah.number + ".mp3";
-  }
-
   async function playCurrentAyah() {
     const ayah = state.ayahs[state.currentIndex];
     if (!ayah || !state.surah) return;
     const edition = $("#reciter-select").value;
     const audio = $("#audio-element");
-    const url = audioURL(ayah, edition);
-    if (state.audioUrl !== url) {
-      state.audioUrl = url;
-      audio.pause();
-      audio.src = url;
-      audio.preload = "auto";
-      audio.load();
-    }
+    const requestId = ++state.audioRequestId;
+    audio.pause();
     audio.playbackRate = Number($("#audio-speed").value);
     $("#audio-title").textContent = state.surah.name + " · الآية " + ayah.numberInSurah;
     $("#audio-reciter-name").textContent = reciters[edition] || edition;
     try {
+      // Get the exact audio URL published for this reciter and ayah by the Quran API.
+      const audioData = await getJSON(API + "/ayah/" + ayah.number + "/" + encodeURIComponent(edition));
+      if (requestId !== state.audioRequestId) return;
+      const url = audioData.audio || audioData.audioSecondary?.[0];
+      if (!url) throw new Error("No audio URL for this edition");
+      state.audioUrl = edition + ":" + ayah.number;
+      audio.src = url;
+      audio.preload = "auto";
+      audio.load();
+      audio.playbackRate = Number($("#audio-speed").value);
       await audio.play();
+      if (requestId !== state.audioRequestId) {
+        audio.pause();
+        return;
+      }
       highlightCurrent(false);
       updatePosition();
     } catch (error) {
-      showToast("تعذر تشغيل التلاوة. جرّب قارئاً آخر أو تحقق من الاتصال.");
+      if (requestId !== state.audioRequestId) return;
+      showToast("تعذر تشغيل هذه التلاوة الآن. اختر قارئاً آخر أو أعد المحاولة بعد التحقق من الإنترنت.");
     }
   }
 
@@ -706,6 +736,7 @@
     const saved = storage.get("position", null);
     if (saved) $("#last-position-label").textContent = "سورة " + saved.name + " · آية " + saved.ayah;
     renderPoet("المتنبي");
+    await loadReciters();
     await initSurahs();
   }
 
