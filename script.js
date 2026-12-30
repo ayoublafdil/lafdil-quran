@@ -365,38 +365,111 @@
   let quranSearchCorpusPromise = null;
   let quranSearchResults = [];
   let quranSearchShown = 20;
+  function normalizeQuranToken(value) {
+    return String(value || "").normalize("NFD")
+      .replace(/[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640\\uFEFF\\u200f\\u200e]/g, "")
+      .replace(/الصلوة/g, "الصلاة").replace(/صلوة/g, "صلاة")
+      .replace(/الزكوة/g, "الزكاة").replace(/زكوة/g, "زكاة")
+      .replace(/الحيوة/g, "الحياة").replace(/حيوة/g, "حياة")
+      .replace(/الربوا/g, "الربا").replace(/ربوا/g, "ربا")
+      .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+      .replace(/[۞۩۝]/g, "");
+  }
   function normalizeQuranSearch(value) {
-    return String(value || "").normalize("NFD").replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\uFEFF\u200f\u200e]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/الصلوه/g, "الصلاه").replace(/صلوه/g, "صلاه").replace(/الزكوه/g, "الزكاه").replace(/زكوه/g, "زكاه").replace(/الحيوه/g, "الحياه").replace(/حيوه/g, "حياه").replace(/الربوا/g, "الربا").replace(/ربوا/g, "ربا").replace(/[۞۩۝،؛؟!.,:()]/g, " ").replace(/\s+/g, " ").trim();
+    return String(value || "").split(/[\\s،؛؟!.,:؛()[\\]{}"'«»]+/u)
+      .map(normalizeQuranToken).filter(Boolean).join(" ").trim();
   }
   function normalizedSearchMap(value) {
-    const chars=Array.from(String(value||"")); let normalized=""; const map=[];
-    chars.forEach((char,index)=>{ const part=normalizeQuranSearch(char); for(const unit of part){normalized+=unit;map.push(index);} });
-    return {normalized,map};
+    const source = String(value || "");
+    const tokenPattern = /[^\\s،؛؟!.,:؛()[\\]{}"'«»۞۩۝]+/gu;
+    const tokens = [...source.matchAll(tokenPattern)];
+    let normalized = "";
+    const map = [];
+    tokens.forEach((match, tokenIndex) => {
+      const token = normalizeQuranToken(match[0]);
+      if (!token) return;
+      if (normalized) {
+        normalized += " ";
+        map.push({ start: tokens[tokenIndex - 1].index + tokens[tokenIndex - 1][0].length, end: match.index });
+      }
+      for (const character of token) {
+        normalized += character;
+        map.push({ start: match.index, end: match.index + match[0].length });
+      }
+    });
+    return { normalized, map };
   }
   async function getQuranSearchCorpus() {
     if (!quranSearchCorpusPromise) quranSearchCorpusPromise = getJSON(API + "/quran/quran-simple").then(data => (data.surahs || []).flatMap(s => (s.ayahs || []).map(a => ({surahNumber:s.number,surahName:s.name,ayahNumber:a.numberInSurah,text:a.text})))).catch(error => { quranSearchCorpusPromise = null; throw error; });
     return quranSearchCorpusPromise;
   }
   function searchSnippet(text, query) {
-    const source=normalizedSearchMap(text), needle=normalizeQuranSearch(query), at=source.normalized.indexOf(needle);
-    if(at<0||!needle) return escapeHTML(text.slice(0,110));
-    const from=source.map[at], last=source.map[at+needle.length-1], to=last+1, left=Math.max(0,from-40), right=Math.min(text.length,to+40);
-    return (left?"…":"")+escapeHTML(text.slice(left,from))+"<mark>"+escapeHTML(text.slice(from,to))+"</mark>"+escapeHTML(text.slice(to,right))+(right<text.length?"…":"");
+    const source = normalizedSearchMap(text);
+    const needle = normalizeQuranSearch(query);
+    const at = source.normalized.indexOf(needle);
+    if (at < 0 || !needle) return escapeHTML(text.slice(0, 110));
+    const from = source.map[at].start;
+    const to = source.map[at + needle.length - 1].end;
+    const left = Math.max(0, from - 40), right = Math.min(text.length, to + 40);
+    return (left ? "…" : "") + escapeHTML(text.slice(left, from)) +
+      "<mark>" + escapeHTML(text.slice(from, to)) + "</mark>" +
+      escapeHTML(text.slice(to, right)) + (right < text.length ? "…" : "");
   }
   function renderQuranSearch(root, query, destination) {
-    root.replaceChildren(); const count=document.createElement("p"); count.className="search-count"; count.textContent="عدد النتائج: "+quranSearchResults.length; root.append(count);
-    quranSearchResults.slice(0,quranSearchShown).forEach(match=>{
-      const item=document.createElement("button"); item.type="button"; item.className="search-result";
-      const title=document.createElement("strong"); title.textContent=match.surahName+" · الآية "+match.ayahNumber;
-      const snippet=document.createElement("span"); snippet.className="search-snippet"; snippet.innerHTML=searchSnippet(match.text,query); item.append(title,snippet);
-      item.addEventListener("click",async()=>{root.hidden=true;if(destination==="hifz")await startHifz(match.surahNumber,match.ayahNumber);else{switchView("reader");await loadSurah(match.surahNumber,match.ayahNumber);const ayah=$("#ayah-list").querySelectorAll(".ayah-unit")[match.ayahNumber-1];if(ayah){ayah.classList.add("search-hit");ayah.scrollIntoView({behavior:"smooth",block:"center"});}}});root.append(item);
+    root.replaceChildren();
+    const count = document.createElement("p");
+    count.className = "search-count";
+    count.textContent = "عدد النتائج: " + quranSearchResults.length;
+    root.append(count);
+    if (!quranSearchResults.length) {
+      const empty = document.createElement("p");
+      empty.className = "empty-state";
+      empty.textContent = "لم نعثر على نتائج مطابقة.";
+      root.append(empty);
+      return;
+    }
+    quranSearchResults.slice(0, quranSearchShown).forEach(match => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "search-result";
+      const title = document.createElement("strong");
+      title.textContent = match.surahName + " · الآية " + match.ayahNumber;
+      const snippet = document.createElement("span");
+      snippet.className = "search-snippet";
+      snippet.innerHTML = searchSnippet(match.text, query);
+      item.append(title, snippet);
+      item.addEventListener("click", async () => {
+        root.hidden = true;
+        if (destination === "hifz") {
+          await startHifz(match.surahNumber, match.ayahNumber);
+        } else {
+          switchView("reader");
+          await loadSurah(match.surahNumber, match.ayahNumber);
+          const ayah = $("#ayah-list").querySelectorAll(".ayah-unit")[match.ayahNumber - 1];
+          if (ayah) {
+            ayah.classList.add("search-hit");
+            ayah.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }
+      });
+      root.append(item);
     });
-    if(quranSearchResults.length>quranSearchShown){const more=document.createElement("button");more.type="button";more.className="secondary-button search-more";more.textContent="المزيد";more.addEventListener("click",()=>{quranSearchShown+=20;renderQuranSearch(root,query,destination);});root.append(more);}
+    if (quranSearchResults.length > quranSearchShown) {
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "secondary-button search-more";
+      more.textContent = "المزيد";
+      more.addEventListener("click", () => {
+        quranSearchShown += 20;
+        renderQuranSearch(root, query, destination);
+      });
+      root.append(more);
+    }
   }
   async function searchQuran(query,root,destination) {
     const needle=normalizeQuranSearch(query);if(needle.length<2){root.hidden=true;return;}
     root.hidden=false;root.textContent="جارٍ البحث في آيات القرآن…";
-    try{const corpus=await getQuranSearchCorpus();quranSearchResults=corpus.filter(a=>normalizeQuranSearch(a.text).includes(needle));quranSearchShown=20;if(!quranSearchResults.length){root.textContent="لم نعثر على نتائج مطابقة.";return;}renderQuranSearch(root,query,destination);}
+    try{const corpus=await getQuranSearchCorpus();quranSearchResults=corpus.filter(a=>normalizeQuranSearch(a.text).includes(needle));quranSearchShown=20;renderQuranSearch(root,query,destination);}
     catch(error){root.textContent="تعذر البحث الآن. تحقق من اتصال الإنترنت ثم حاول مجدداً.";}
   }
   function bindQuranSearch(inputSelector,formSelector,rootSelector,destination) {
