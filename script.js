@@ -568,7 +568,7 @@
 
       const lines = document.createElement("div");
       lines.className = "poem-verse-lines";
-      const hemistichs = (verse.text || "").split(/\\s*۞\\s*/).map(part => part.trim()).filter(Boolean);
+      const hemistichs = (verse.text || "").split(/\s*۞\s*/).map(part => part.trim()).filter(Boolean);
       hemistichs.forEach(part => {
         const line = document.createElement("p");
         line.className = "poem-hemistich";
