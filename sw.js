@@ -1,9 +1,9 @@
-const C='hifz-v10';
+const C='hifz-v11';
 const F=[
   './',
   'index.html',
   'style.css?v=29',
-  'script.js?v=40',
+  'script.js?v=41',
   'poetry-data.js?v=30',
   'mushaf-pages.js?v=7',
   'mushaf.html',
