@@ -15,9 +15,9 @@
     html,body{margin:0;min-height:100%;background:#071f1c}
     #splash-screen{position:fixed!important;inset:0!important;z-index:2147483647!important;display:grid!important;place-items:center!important;min-height:100vh;min-height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,rgba(42,111,87,.38),transparent 48%),linear-gradient(145deg,#061f1b 0%,#0c3c32 56%,#071f1c 100%);color:#fff}
   </style>
-  <link rel="stylesheet" href="style.css?v=24">
+  <link rel="stylesheet" href="style.css?v=25">
   <script src="poetry-data.js?v=30" defer></script>
-  <script src="script.js?v=31" defer></script>
+  <script src="script.js?v=32" defer></script>
 </head>
 <body class="auth-locked" data-view="reader">
   <section class="auth-screen" id="auth-screen" aria-labelledby="auth-title">
@@ -94,29 +94,6 @@
 
     <section class="view-panel active" id="view-reader" aria-labelledby="reader-heading">
       <h2 class="visually-hidden" id="reader-heading">قراءة القرآن الكريم</h2>
-      <section class="khatma-card card" id="khatma-card" aria-labelledby="khatma-title">
-        <div class="khatma-heading">
-          <div><p class="khatma-eyebrow">رحلة هادئة مع كتاب الله</p><h3 id="khatma-title">ختمتي</h3></div>
-          <span class="khatma-mark" aria-hidden="true">۞</span>
-        </div>
-        <div class="khatma-progress-row"><span id="khatma-progress-label">لم تبدأ الختمة بعد</span><strong id="khatma-progress-percent">0%</strong></div>
-        <div class="khatma-progress-track" role="progressbar" aria-label="تقدم ختمة القرآن" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="khatma-progress"><span id="khatma-progress-fill"></span></div>
-        <div class="khatma-stats" id="khatma-stats" hidden>
-          <div><small>اليوم</small><strong id="khatma-day">1</strong></div>
-          <div><small>الأيام المتتالية</small><strong id="khatma-streak">0</strong></div>
-          <div><small>المدة</small><strong id="khatma-duration-label">30 يوماً</strong></div>
-        </div>
-        <p class="khatma-wird" id="khatma-wird" aria-live="polite">اختر المدة المناسبة لك، وابدأ رحلتك.</p>
-        <div class="khatma-setup" id="khatma-setup">
-          <label class="field"><span>مدة الختمة</span><select id="khatma-duration"><option value="30">30 يوماً</option><option value="60">60 يوماً</option><option value="custom">مدة مخصصة</option></select></label>
-          <label class="field khatma-custom-field" id="khatma-custom-field" hidden><span>عدد الأيام</span><input id="khatma-custom-days" type="number" min="1" max="3650" step="1" value="90" inputmode="numeric"></label>
-          <button class="primary-button" id="khatma-create" type="button">ابدأ ختمتي</button>
-        </div>
-        <div class="khatma-actions" id="khatma-actions" hidden>
-          <button class="primary-button" id="khatma-start-reading" type="button">ابدأ</button>
-          <button class="secondary-button" id="khatma-complete-wird" type="button">أتممت الورد</button>
-        </div>
-      </section>
       <div class="reader-toolbar card">
         <label class="field"><span>السورة</span><select id="surah-select"><option value="1">جارٍ تحميل السور…</option></select></label>
         <label class="field"><span>القارئ</span><select id="reciter-select">
@@ -147,6 +124,35 @@
         <div class="ayah-list" id="ayah-list" aria-live="polite"><p class="loading-state">جارٍ تحميل آيات المصحف…</p></div>
         <p class="reader-hint">اضغط على الآية لفتح التفسير الميسر.</p>
       </div>
+    </section>
+
+    <section class="view-panel khatma-page" id="view-khatma" aria-labelledby="khatma-page-heading" hidden>
+      <h2 class="visually-hidden" id="khatma-page-heading">ختمتي</h2>
+      <section class="khatma-card card" id="khatma-card" aria-label="الورد الحالي">
+        <div class="khatma-current" id="khatma-current">
+          <div class="khatma-loading">جارٍ تجهيز بيانات الورد…</div>
+        </div>
+        <div class="khatma-setup" id="khatma-setup">
+          <p class="khatma-setup-note">ابدأ ختمتك واختر المدة التي تناسبك.</p>
+          <label class="field"><span>مدة الختمة</span><select id="khatma-duration"><option value="30">30 يوماً</option><option value="60">60 يوماً</option><option value="custom">مدة مخصصة</option></select></label>
+          <label class="field khatma-custom-field" id="khatma-custom-field" hidden><span>عدد الأيام</span><input id="khatma-custom-days" type="number" min="1" max="3650" step="1" value="90" inputmode="numeric"></label>
+          <button class="primary-button" id="khatma-create" type="button">ابدأ ختمتي</button>
+        </div>
+        <div class="khatma-actions" id="khatma-actions" hidden>
+          <button class="primary-button khatma-read-button" id="khatma-start-reading" type="button">اقرأ الورد</button>
+          <button class="secondary-button khatma-done-button" id="khatma-complete-wird" type="button">أتممت القراءة</button>
+        </div>
+      </section>
+      <section class="khatma-progress-card card" id="khatma-progress-card">
+        <h3>الختمة الحالية</h3>
+        <div class="khatma-progress-row"><span id="khatma-progress-label">لم تبدأ الختمة بعد</span><strong id="khatma-progress-percent">0%</strong></div>
+        <div class="khatma-progress-track" role="progressbar" aria-label="تقدم ختمة القرآن" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="khatma-progress"><span id="khatma-progress-fill"></span></div>
+        <div class="khatma-wird-counts">
+          <div><small>الأوراد السابقة</small><strong id="khatma-previous-wirds">0</strong></div>
+          <div><small>الأوراد القادمة</small><strong id="khatma-upcoming-wirds">0</strong></div>
+        </div>
+        <p class="khatma-wird-status" id="khatma-wird" aria-live="polite">لم تبدأ الختمة بعد.</p>
+      </section>
     </section>
 
     <section class="view-panel" id="view-hifz" aria-labelledby="hifz-heading" hidden>
@@ -208,6 +214,7 @@
       <button class="nav-link" type="button" data-view="hifz"><span>✧</span><small>الحفظ</small></button>
       <button class="nav-link" type="button" data-view="challenge"><span>◇</span><small>التحديات</small></button>
       <button class="nav-link" type="button" data-view="poetry"><span>❧</span><small>الشعر</small></button>
+      <button class="nav-link" type="button" data-view="khatma"><span>۞</span><small>ختمتي</small></button>
     </nav>
   </main>
 
