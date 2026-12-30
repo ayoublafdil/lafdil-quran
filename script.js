@@ -599,9 +599,13 @@
   }
 
   function bindEvents() {
-    $$(".nav-link").forEach((button) =>
-      button.addEventListener("click", () => switchView(button.dataset.view))
-    );
+    // Delegate navigation clicks so links keep working after menu/layout changes.
+    document.addEventListener("click", (event) => {
+      const button = event.target.closest(".nav-link[data-view]");
+      if (!button) return;
+      event.preventDefault();
+      switchView(button.dataset.view);
+    });
 
     $("#menu-toggle").addEventListener("click", () => {
       const open = !$("#main-nav").classList.contains("menu-open");
