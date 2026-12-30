@@ -8,6 +8,7 @@
   if (!view) return;
   let page = Math.max(1, Math.min(604, Number(localStorage.getItem("athar:mushaf-page")) || 1));
   let pageCache = new Map();
+  let surahNameCache = new Map();
   let touchStart = null;
   const pageName = (n) => String(n).padStart(3, "0");
   const savedBookmark = () => Number(localStorage.getItem("athar:mushaf-bookmark")) || 0;
@@ -20,6 +21,19 @@
     if (data.page !== n || !Array.isArray(data.lines)) throw new Error("بيانات الصفحة غير مكتملة");
     pageCache.set(n, data);
     return data;
+  }
+
+  async function getSurahName(n) {
+    if (!n) return "المصحف الشريف";
+    if (surahNameCache.has(n)) return surahNameCache.get(n);
+    try {
+      const response = await fetch(API_ROOT + "/surah/" + n);
+      if (!response.ok) return "المصحف الشريف";
+      const payload = await response.json();
+      const name = payload.data?.name || "المصحف الشريف";
+      surahNameCache.set(n, name);
+      return name;
+    } catch (_) { return "المصحف الشريف"; }
   }
 
   async function getJuz(n) {
@@ -62,7 +76,8 @@
     });
   }
   async function showPage(n) {
-    page = Math.max(1, Math.min(604, Number(n) || 1));
+    const requestedPage = Math.max(1, Math.min(604, Number(n) || 1));
+    page = requestedPage;
     $("mushaf-page-lines").innerHTML = "<p>جارٍ تحميل الصفحة " + page + "…</p>";
     $("mushaf-pages-slider").value = String(page);
     $("mushaf-pages-current").textContent = page.toLocaleString("ar");
@@ -71,17 +86,21 @@
     $("mushaf-pages-bookmark").textContent = savedBookmark() === page ? "★" : "☆";
     localStorage.setItem("athar:mushaf-page", String(page));
     try {
-      const [data, juz, artwork] = await Promise.all([
-        getPage(page),
-        getJuz(page),
-        fetch(SVG_ROOT + pageName(page) + ".svg").then((response) => {
+      const data = await getPage(requestedPage);
+      const firstTextLine = data.lines.find((line) => line.type === "text" && line.verseRange);
+      const surahNumber = Number(firstTextLine?.verseRange?.split(":")[0]) || 1;
+      const [juz, artwork, surahName] = await Promise.all([
+        getJuz(requestedPage),
+        fetch(SVG_ROOT + pageName(requestedPage) + ".svg").then((response) => {
           if (!response.ok) throw new Error("تعذر تحميل رسم الصفحة");
           return response.text();
-        }).catch(() => "")
+        }).catch(() => ""),
+        getSurahName(surahNumber)
       ]);
-      if (page !== Number($("mushaf-pages-slider").value)) return;
+      if (requestedPage !== page) return;
       renderLines(data, artwork);
-      $("mushaf-pages-meta").textContent = "صفحة " + page.toLocaleString("ar") + " · الجزء " + (typeof juz === "number" ? juz.toLocaleString("ar") : juz);
+      if (!data.lines.some((line) => line.type === "surah-header")) $("mushaf-pages-surah").textContent = surahName;
+      $("mushaf-pages-meta").textContent = "صفحة " + requestedPage.toLocaleString("ar") + " · الجزء " + (typeof juz === "number" ? juz.toLocaleString("ar") : juz);
     } catch (error) {
       $("mushaf-page-lines").innerHTML = '<p class="mushaf-pages-error">تعذر تحميل الصفحة. تحقق من الاتصال ثم أعد المحاولة.</p>';
       $("mushaf-pages-meta").textContent = "صفحة " + page.toLocaleString("ar");
