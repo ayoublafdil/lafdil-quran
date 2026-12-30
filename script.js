@@ -76,7 +76,11 @@
   }
 
   function switchView(name) {
-    $("#audio-player").hidden = name !== "reader";
+    const quranPlayer = $("#audio-player");
+    const showQuranPlayer = name === "reader";
+    quranPlayer.hidden = !showQuranPlayer;
+    // Force visibility because the dock has an explicit CSS display rule.
+    quranPlayer.style.setProperty("display", showQuranPlayer ? "grid" : "none", "important");
     $(".view-panel").forEach((panel) => {
       const active = panel.id === "view-" + name;
       panel.classList.toggle("active", active);
