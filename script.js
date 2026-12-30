@@ -77,6 +77,7 @@
   }
 
   function switchView(name) {
+    document.body.dataset.view = name;
     const quranPlayer = $("#audio-player");
     const showQuranPlayer = name === "reader";
     quranPlayer.hidden = !showQuranPlayer;
@@ -102,8 +103,6 @@
     }[name];
     $("#view-title").textContent = copy[0];
     $("#view-subtitle").textContent = copy[1];
-    $("#main-nav").classList.remove("menu-open");
-    $("#menu-toggle").setAttribute("aria-expanded", "false");
     if (name === "poetry") renderPoet(poems[0]?.poet || "");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -534,26 +533,59 @@
     const explanations = poem.verses.map(verse => (verse.explanation || "").trim()).filter(Boolean);
     const sameGeneralExplanation = explanations.length === poem.verses.length &&
       new Set(explanations).size === 1;
+    const explanationBlocks = [];
 
     if (sameGeneralExplanation) {
       const overview = document.createElement("p");
       overview.className = "verse-explain poem-overview";
       overview.textContent = "فكرة عامة عن القصيدة: " + explanations[0];
+      overview.hidden = true;
+      explanationBlocks.push(overview);
       card.append(overview);
     }
 
+    const explainToggle = document.createElement("button");
+    explainToggle.type = "button";
+    explainToggle.className = "secondary-button explanation-toggle";
+    explainToggle.textContent = "إظهار الشرح";
+    explainToggle.setAttribute("aria-expanded", "false");
+    explainToggle.hidden = explanations.length === 0;
+    explainToggle.addEventListener("click", () => {
+      const open = explanationBlocks.some(block => block.hidden);
+      explanationBlocks.forEach(block => { block.hidden = !open; });
+      explainToggle.textContent = open ? "إخفاء الشرح" : "إظهار الشرح";
+      explainToggle.setAttribute("aria-expanded", String(open));
+    });
+    card.append(explainToggle);
+
     poem.verses.forEach((verse, i) => {
-      const block = document.createElement("div");
-      block.className = "poem-verse";
-      block.textContent = verse.text;
+      const block = document.createElement("article");
+      block.className = "poem-verse-card";
+
+      const number = document.createElement("span");
+      number.className = "poem-verse-number";
+      number.textContent = "البيت " + (i + 1);
+
+      const lines = document.createElement("div");
+      lines.className = "poem-verse-lines";
+      const hemistichs = (verse.text || "").split(/\\s*۞\\s*/).map(part => part.trim()).filter(Boolean);
+      hemistichs.forEach(part => {
+        const line = document.createElement("p");
+        line.className = "poem-hemistich";
+        line.textContent = part;
+        lines.append(line);
+      });
+
+      block.append(number, lines);
       if (!sameGeneralExplanation && verse.explanation) {
         const explanation = document.createElement("p");
         explanation.className = "verse-explain";
         explanation.textContent = "شرح البيت " + (i + 1) + ": " + verse.explanation;
-        card.append(block, explanation);
-      } else {
-        card.append(block);
+        explanation.hidden = true;
+        block.append(explanation);
+        explanationBlocks.push(explanation);
       }
+      card.append(block);
     });
     const source = document.createElement("p");
     source.className = "source-note";
@@ -1016,12 +1048,6 @@
       switchView(button.dataset.view);
     });
 
-    $("#menu-toggle").addEventListener("click", () => {
-      const open = !$("#main-nav").classList.contains("menu-open");
-      $("#main-nav").classList.toggle("menu-open", open);
-      $("#menu-toggle").setAttribute("aria-expanded", String(open));
-    });
-
     $("#surah-select").addEventListener("change", (event) => loadSurah(Number(event.target.value), 1));
     $("#quran-search-form").addEventListener("submit", searchQuran);
 
@@ -1049,6 +1075,14 @@
     $("#audio-next").addEventListener("click", () => moveAudio(1));
     $("#audio-speed").addEventListener("change", (event) => {
       $("#audio-element").playbackRate = Number(event.target.value);
+    });
+    $("#audio-settings-toggle").addEventListener("click", () => {
+      const settings = $("#audio-settings");
+      const expanded = settings.hidden;
+      settings.hidden = !expanded;
+      $("#audio-player").classList.toggle("settings-open", expanded);
+      $("#audio-settings-toggle").setAttribute("aria-expanded", String(expanded));
+      $("#audio-settings-toggle").textContent = expanded ? "إخفاء الإعدادات" : "الإعدادات";
     });
     $("#reciter-select").addEventListener("change", () => {
       state.audioUrl = "";
