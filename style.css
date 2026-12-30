@@ -214,8 +214,9 @@ small,.eyebrow,.source-note,.field>span,.audio-now-playing small,.audio-settings
   color:#fff;background:
     radial-gradient(ellipse at 50% 42%,rgba(42,111,87,.38),transparent 48%),
     linear-gradient(145deg,#061f1b 0%,#0c3c32 56%,#071f1c 100%);
-  opacity:1;transform:translateY(0);
-  transition:opacity .62s cubic-bezier(.65,0,.35,1),transform .62s cubic-bezier(.65,0,.35,1);
+  opacity:1;transform:scale(1);
+  transition:opacity .72s cubic-bezier(.22,1,.36,1),transform .72s cubic-bezier(.22,1,.36,1);
+  will-change:opacity,transform;
 }
 .splash-screen:before,.splash-screen:after{
   content:"";position:absolute;width:310px;height:310px;border:1px solid rgba(220,190,122,.13);
@@ -238,7 +239,12 @@ small,.eyebrow,.source-note,.field>span,.audio-now-playing small,.audio-settings
 .splash-content h1{margin:0 0 7px;color:#efdba9;font-family:var(--ui);font-size:clamp(28px,7vw,35px);font-weight:800;letter-spacing:2px}
 .splash-content p{margin:0;color:rgba(255,255,255,.82);font-size:14px}
 .splash-content small{display:block;margin-top:38px;color:rgba(255,255,255,.52);font-size:12px;letter-spacing:1px}
-.splash-screen.is-leaving{opacity:0;transform:translateY(-17px);pointer-events:none}
+.splash-content{transition:opacity .52s ease,transform .72s cubic-bezier(.22,1,.36,1),filter .52s ease}
+.splash-screen:before,.splash-screen:after{transition:opacity .55s ease,transform .8s cubic-bezier(.22,1,.36,1)}
+.splash-screen.is-leaving{opacity:0;transform:scale(1.035);pointer-events:none}
+.splash-screen.is-leaving .splash-content{opacity:0;transform:translateY(-14px) scale(.94);filter:blur(7px)}
+.splash-screen.is-leaving:before{opacity:0;transform:translate(24px,-18px) rotate(55deg)}
+.splash-screen.is-leaving:after{opacity:0;transform:translate(-24px,18px) rotate(55deg)}
 .splash-replay{padding:7px 10px;border:1px solid var(--gold-soft);border-radius:9px;background:transparent;color:var(--green);font-size:12px;font-weight:700;white-space:nowrap}
 .splash-replay:hover{background:#f4f0e6}
 body.dark .splash-replay{color:var(--green);background:#26382b}
