@@ -15,9 +15,9 @@
     html,body{margin:0;min-height:100%;background:#071f1c}
     #splash-screen{position:fixed!important;inset:0!important;z-index:2147483647!important;display:grid!important;place-items:center!important;min-height:100vh;min-height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,rgba(42,111,87,.38),transparent 48%),linear-gradient(145deg,#061f1b 0%,#0c3c32 56%,#071f1c 100%);color:#fff}
   </style>
-  <link rel="stylesheet" href="style.css?v=26">
+  <link rel="stylesheet" href="style.css?v=27">
   <script src="poetry-data.js?v=30" defer></script>
-  <script src="script.js?v=34" defer></script>
+  <script src="script.js?v=35" defer></script>
   <script src="mushaf-pages.js?v=7" defer></script>
 </head>
 <body class="auth-locked" data-view="reader">
@@ -180,6 +180,17 @@
         <article class="stat-card card"><span>الإجابات الصحيحة</span><strong id="correct-answers">0</strong></article>
         <article class="stat-card card"><span>السلسلة المتتالية</span><strong id="challenge-streak">0</strong></article>
       </div>
+      <section class="challenge-level-card card" id="challenge-level-card" aria-label="مستوى التحدي">
+        <div class="challenge-level-heading"><span>مستواك</span><strong id="challenge-level-name">مبتدئ</strong></div>
+        <div class="challenge-level-progress"><span id="challenge-level-progress-fill"></span></div>
+        <div class="challenge-level-caption"><small id="challenge-level-current">0 نقطة</small><small id="challenge-level-next">500 نقطة للمستوى التالي</small></div>
+      </section>
+      <section class="challenge-daily-card card" id="challenge-daily-card" aria-label="التحدي اليومي">
+        <div class="challenge-level-heading"><span>التحدي اليومي</span><strong id="challenge-daily-count">0 / 10</strong></div>
+        <p>أجب عن 10 أسئلة إجابة صحيحة لتحصل على 50 نقطة إضافية.</p>
+        <div class="challenge-level-progress"><span id="challenge-daily-progress-fill"></span></div>
+        <small id="challenge-daily-status" aria-live="polite">لم تكتمل مكافأة اليوم بعد.</small>
+      </section>
       <div class="challenge-panel card">
         <div class="challenge-toolbar">
           <label class="field"><span>نطاق التحدي</span><select id="challenge-range"><option value="all">المصحف كاملاً</option><option value="juzamma">جزء عمّ</option></select></label>
