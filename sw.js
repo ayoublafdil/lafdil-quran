@@ -7,6 +7,7 @@ const F=[
   'poetry-data.js?v=30',
   'mushaf-pages.js?v=7',
   'mushaf.html',
+  'voice-following.html',
   'mushaf.css',
   'mushaf.js',
   'manifest.json?v=3',
