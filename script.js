@@ -694,8 +694,8 @@
 
 
   const ambientSources = {
-    rain: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Sound_of_light_rainfall.ogg",
-    birds: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Bird_singing.ogg"
+    rain: "https://upload.wikimedia.org/wikipedia/commons/1/15/Sound_of_light_rainfall.ogg",
+    birds: "https://upload.wikimedia.org/wikipedia/commons/4/42/Bird_singing.ogg"
   };
 
   function initAmbientAudio() {
@@ -704,6 +704,7 @@
     const volume = $("#ambient-volume");
     const output = $("#ambient-volume-value");
     const toggle = $("#ambient-toggle");
+    const quranAudio = $("#audio-element");
     if (!audio || !select || !volume || !output || !toggle) return;
 
     const savedVolume = storage.get("ambientVolume", 18);
@@ -734,8 +735,14 @@
       }
     });
 
+    if (quranAudio) quranAudio.addEventListener("play", () => audio.pause());
+
     toggle.addEventListener("click", () => {
       if (audio.paused) {
+        if (quranAudio && !quranAudio.paused) {
+          showToast("أوقف تلاوة القرآن أولاً لتشغيل أصوات الطبيعة.");
+          return;
+        }
         audio.play().then(() => {
           toggle.textContent = "Ⅱ إيقاف";
           toggle.setAttribute("aria-pressed", "true");
