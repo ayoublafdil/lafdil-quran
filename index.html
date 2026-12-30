@@ -15,11 +15,11 @@
     html,body{margin:0;min-height:100%;background:#071f1c}
     #splash-screen{position:fixed!important;inset:0!important;z-index:2147483647!important;display:grid!important;place-items:center!important;min-height:100vh;min-height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,rgba(42,111,87,.38),transparent 48%),linear-gradient(145deg,#061f1b 0%,#0c3c32 56%,#071f1c 100%);color:#fff}
   </style>
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="style.css?v=22">
   <script src="poetry-data.js?v=30" defer></script>
-  <script src="script.js?v=25" defer></script>
+  <script src="script.js?v=26" defer></script>
 </head>
-<body class="auth-locked">
+<body class="auth-locked" data-view="reader">
   <section class="auth-screen" id="auth-screen" aria-labelledby="auth-title">
     <div class="auth-card">
       <div class="auth-logo" aria-hidden="true">أثَر</div>
@@ -54,28 +54,20 @@
       <span class="brand-symbol" aria-hidden="true">أ</span>
       <span class="brand-copy"><strong>أثَر</strong><small>قرآن • شعر • معرفة</small></span>
     </a>
-    <nav class="main-nav" id="main-nav" aria-label="الأقسام الرئيسية">
-      <button class="nav-link active" type="button" data-view="reader" aria-current="page">المصحف</button>
-      <button class="nav-link" type="button" data-view="hifz">مختبر الحفظ</button>
-      <button class="nav-link" type="button" data-view="challenge">التحديات</button>
-      <button class="nav-link" type="button" data-view="poetry">ديوان الشعر</button>
-    </nav>
     <div class="top-actions">
       <div class="auth-user" id="auth-user"><span class="auth-avatar" id="auth-avatar">ز</span><span class="auth-user-copy"><strong id="auth-user-name">زائر</strong><small>جلسة محلية</small></span></div>
       <button class="auth-logout" id="auth-logout" type="button" title="تسجيل الخروج">خروج</button>
       <button class="splash-replay" id="replay-splash" type="button">شاشة البداية</button>
       <div class="points-pill" aria-label="رصيد النقاط"><span aria-hidden="true">✧</span><strong id="points-total">0</strong><small>نقطة</small></div>
       <button class="icon-button" id="theme-toggle" type="button" aria-label="تفعيل الوضع الليلي" title="الوضع الليلي">☾</button>
-      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="فتح قائمة الأقسام" aria-expanded="false">☰</button>
     </div>
   </header>
 
   <main class="app-shell" id="home">
     <section class="page-heading" aria-labelledby="view-title">
       <div>
-        <p class="eyebrow">وَقُلْ رَبِّ زِدْنِي عِلْمًا</p>
         <h1 id="view-title">المصحف الشريف</h1>
-        <p class="page-subtitle" id="view-subtitle">قراءة هادئة، وتلاوة متقنة، ومراجعة مستمرة.</p>
+        <p class="page-subtitle" id="view-subtitle" hidden>قراءة هادئة، وتلاوة متقنة، ومراجعة مستمرة.</p>
       </div>
       <button class="resume-button" id="resume-reading" type="button">
         <span class="resume-icon" aria-hidden="true">↶</span>
@@ -132,7 +124,7 @@
     </section>
 
     <section class="view-panel" id="view-hifz" aria-labelledby="hifz-heading" hidden>
-      <div class="section-heading"><span class="section-mark" aria-hidden="true">✧</span><div><h2 id="hifz-heading">مختبر الحفظ العلمي</h2><p>استدعاء نشط للآيات ومراجعة تساعد على تثبيت الحفظ.</p></div></div>
+      <h2 class="visually-hidden" id="hifz-heading">مختبر الحفظ العلمي</h2>
       <div class="hifz-controls card">
         <label class="field"><span>اختر السورة</span><select id="hifz-surah-select"><option value="1">الفاتحة</option></select></label>
         <label class="field"><span>مستوى الإخفاء</span><select id="hide-level">
@@ -146,7 +138,7 @@
     </section>
 
     <section class="view-panel" id="view-challenge" aria-labelledby="challenge-heading" hidden>
-      <div class="section-heading"><span class="section-mark" aria-hidden="true">◇</span><div><h2 id="challenge-heading">التحديات القرآنية</h2><p>اختبر استحضارك للآيات واجمع النقاط مع كل إجابة صحيحة.</p></div></div>
+      <h2 class="visually-hidden" id="challenge-heading">التحديات القرآنية</h2>
       <div class="challenge-stats">
         <article class="stat-card card"><span>رصيد النقاط</span><strong id="challenge-points">0</strong></article>
         <article class="stat-card card"><span>الإجابات الصحيحة</span><strong id="correct-answers">0</strong></article>
@@ -162,7 +154,7 @@
     </section>
 
     <section class="view-panel" id="view-poetry" aria-labelledby="poetry-heading" hidden>
-      <div class="section-heading"><span class="section-mark" aria-hidden="true">❧</span><div><h2 id="poetry-heading">ديوان الشعر العربي</h2><p>مختارات شعرية مشروحة، مع إلقاء بشري عند توفر تسجيل مرخّص.</p></div></div>
+      <h2 class="visually-hidden" id="poetry-heading">ديوان الشعر العربي</h2>
       <div class="poetry-layout">
         <aside class="poet-sidebar card" aria-label="قائمة الشعراء">
           <h3>الشعراء</h3>
@@ -198,7 +190,8 @@
       <button class="audio-play" id="audio-play" type="button" aria-label="تشغيل أو إيقاف">▶</button>
       <button class="audio-control" id="audio-next" type="button" aria-label="الآية التالية">⏭</button>
     </div>
-    <div class="audio-settings">
+    <button class="audio-settings-toggle" id="audio-settings-toggle" type="button" aria-expanded="false" aria-controls="audio-settings">الإعدادات</button>
+    <div class="audio-settings" id="audio-settings" hidden>
       <label><input type="checkbox" id="repeat-surah"> تكرار السورة</label>
       <label>السرعة <select id="audio-speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label>
     </div>
