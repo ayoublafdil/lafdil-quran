@@ -94,6 +94,29 @@
 
     <section class="view-panel active" id="view-reader" aria-labelledby="reader-heading">
       <h2 class="visually-hidden" id="reader-heading">قراءة القرآن الكريم</h2>
+      <section class="khatma-card card" id="khatma-card" aria-labelledby="khatma-title">
+        <div class="khatma-heading">
+          <div><p class="khatma-eyebrow">رحلة هادئة مع كتاب الله</p><h3 id="khatma-title">ختمتي</h3></div>
+          <span class="khatma-mark" aria-hidden="true">۞</span>
+        </div>
+        <div class="khatma-progress-row"><span id="khatma-progress-label">لم تبدأ الختمة بعد</span><strong id="khatma-progress-percent">0%</strong></div>
+        <div class="khatma-progress-track" role="progressbar" aria-label="تقدم ختمة القرآن" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="khatma-progress"><span id="khatma-progress-fill"></span></div>
+        <div class="khatma-stats" id="khatma-stats" hidden>
+          <div><small>اليوم</small><strong id="khatma-day">1</strong></div>
+          <div><small>الأيام المتتالية</small><strong id="khatma-streak">0</strong></div>
+          <div><small>المدة</small><strong id="khatma-duration-label">30 يوماً</strong></div>
+        </div>
+        <p class="khatma-wird" id="khatma-wird" aria-live="polite">اختر المدة المناسبة لك، وابدأ رحلتك.</p>
+        <div class="khatma-setup" id="khatma-setup">
+          <label class="field"><span>مدة الختمة</span><select id="khatma-duration"><option value="30">30 يوماً</option><option value="60">60 يوماً</option><option value="custom">مدة مخصصة</option></select></label>
+          <label class="field khatma-custom-field" id="khatma-custom-field" hidden><span>عدد الأيام</span><input id="khatma-custom-days" type="number" min="1" max="3650" step="1" value="90" inputmode="numeric"></label>
+          <button class="primary-button" id="khatma-create" type="button">ابدأ ختمتي</button>
+        </div>
+        <div class="khatma-actions" id="khatma-actions" hidden>
+          <button class="primary-button" id="khatma-start-reading" type="button">ابدأ</button>
+          <button class="secondary-button" id="khatma-complete-wird" type="button">أتممت الورد</button>
+        </div>
+      </section>
       <div class="reader-toolbar card">
         <label class="field"><span>السورة</span><select id="surah-select"><option value="1">جارٍ تحميل السور…</option></select></label>
         <label class="field"><span>القارئ</span><select id="reciter-select">
