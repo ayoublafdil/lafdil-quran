@@ -533,7 +533,6 @@
       state.ayahs = data.ayahs;
       state.currentIndex = Math.max(0, Math.min(data.ayahs.length - 1, (Number(ayahNumber) || 1) - 1));
       $("#surah-select").value = String(data.number);
-      $("#hifz-surah-select").value = String(data.number);
       $("#mushaf-surah-title").textContent = data.name;
       $("#mushaf-surah-meta").textContent =
         (data.revelationType === "Meccan" ? "مكية" : "مدنية") + " · " + data.numberOfAyahs + " آية";
@@ -1641,7 +1640,14 @@
       }
     });
 
-    $("#start-hifz").addEventListener("click", () => startHifz());
+    $("#start-hifz").addEventListener("click", () => {
+      const selectedSurah = Number($("#hifz-surah-select").value);
+      if (!Number.isInteger(selectedSurah) || selectedSurah < 1 || selectedSurah > 114) {
+        showToast("اختر سورة صحيحة أولاً.");
+        return;
+      }
+      startHifz(selectedSurah);
+    });
     $("#start-challenge").addEventListener("click", startChallenge);
 
     $("#poet-list").addEventListener("click", (event) => {
