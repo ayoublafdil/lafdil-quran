@@ -711,6 +711,24 @@
     const output = $("#ambient-volume-value");
     const toggle = $("#ambient-toggle");
     const quranAudio = $("#audio-element");
+    const popover = $("#ambient-popover");
+    const openButton = $("#ambient-open");
+    const closeButton = $("#ambient-close");
+    const setPopover = (open) => {
+      if (!popover || !openButton) return;
+      popover.hidden = !open;
+      openButton.setAttribute("aria-expanded", String(open));
+      openButton.setAttribute("aria-label", open ? "إغلاق أصوات الطبيعة" : "فتح أصوات الطبيعة");
+      openButton.classList.toggle("active", open);
+    };
+    if (openButton) openButton.addEventListener("click", () => setPopover(popover.hidden));
+    if (closeButton) closeButton.addEventListener("click", () => setPopover(false));
+    document.addEventListener("click", (event) => {
+      if (popover && !popover.hidden && !popover.contains(event.target) && !openButton.contains(event.target)) setPopover(false);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && popover && !popover.hidden) setPopover(false);
+    });
     if (!audio || !select || !volume || !output || !toggle) return;
 
     const savedVolume = storage.get("ambientVolume", 18);
