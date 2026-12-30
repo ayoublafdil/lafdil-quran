@@ -1167,9 +1167,14 @@
         const key = localStorage.key(index);
         if (key && key.startsWith("rafiq:")) entries[key] = localStorage.getItem(key);
       }
+      const mushafPage = localStorage.getItem("lafdil-mushaf-last-page");
+      if (mushafPage && Number.isInteger(Number(mushafPage)) &&
+          Number(mushafPage) >= 1 && Number(mushafPage) <= 604) {
+        entries["lafdil-mushaf-last-page"] = mushafPage;
+      }
       const backup = {
         format: "athar-local-backup",
-        version: 1,
+        version: 2,
         exportedAt: new Date().toISOString(),
         entries
       };
@@ -1193,7 +1198,8 @@
       try {
         if (file.size > 2 * 1024 * 1024) throw new Error("حجم ملف النسخة الاحتياطية أكبر من 2 ميغابايت.");
         const backup = JSON.parse(await file.text());
-        if (!backup || backup.format !== "athar-local-backup" || backup.version !== 1 ||
+        if (!backup || backup.format !== "athar-local-backup" ||
+            ![1, 2].includes(backup.version) ||
             !backup.entries || typeof backup.entries !== "object" || Array.isArray(backup.entries)) {
           throw new Error("ملف النسخة الاحتياطية غير صالح أو غير مدعوم.");
         }
@@ -1201,10 +1207,16 @@
         const entries = Object.entries(backup.entries);
         if (!entries.length) throw new Error("لا يحتوي الملف على بيانات محفوظة.");
         for (const [key, value] of entries) {
-          if (!key.startsWith("rafiq:") || typeof value !== "string") {
+          const isAppKey = key.startsWith("rafiq:");
+          const isMushafPage = backup.version >= 2 && key === "lafdil-mushaf-last-page";
+          if ((!isAppKey && !isMushafPage) || typeof value !== "string") {
             throw new Error("يحتوي الملف على بيانات غير صالحة.");
           }
-          JSON.parse(value);
+          if (isAppKey) JSON.parse(value);
+          if (isMushafPage &&
+              (!Number.isInteger(Number(value)) || Number(value) < 1 || Number(value) > 604)) {
+            throw new Error("رقم صفحة المصحف في النسخة الاحتياطية غير صالح.");
+          }
         }
 
         if (!window.confirm("سيتم استعادة " + entries.length +
