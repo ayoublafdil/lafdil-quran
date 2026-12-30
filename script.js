@@ -498,8 +498,8 @@
     }).join(" ");
   }
 
-  async function startHifz() {
-    const number = Number($("#hifz-surah-select").value || 1);
+  async function startHifz(surahNumber, targetAyah) {
+    const number = Number(surahNumber || $("#hifz-surah-select").value || 1);
     const mode = $("#hide-level").value;
     const root = $("#hifz-content");
     root.innerHTML = '<div class="empty-state card">جارٍ تجهيز المراجعة…</div>';
@@ -518,8 +518,10 @@
         });
         card.querySelector(".mastered").addEventListener("click", () => rateAyah(number, ayah.numberInSurah, true, card));
         card.querySelector(".review").addEventListener("click", () => rateAyah(number, ayah.numberInSurah, false, card));
+        if (targetAyah && Number(ayah.numberInSurah) === Number(targetAyah)) card.classList.add("search-hit");
         root.append(card);
       });
+      if (targetAyah) { const target = root.querySelector(".search-hit"); if (target) target.scrollIntoView({ behavior: "smooth", block: "center" }); }
     } catch (error) {
       root.innerHTML = '<div class="empty-state card">تعذر تحميل السورة للمراجعة.</div>';
     }
