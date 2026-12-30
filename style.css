@@ -372,3 +372,115 @@ body.auth-locked>.page-backdrop{display:none!important}
   .audio-dock{bottom:calc(62px + env(safe-area-inset-bottom))}
   .toast{bottom:calc(155px + env(safe-area-inset-bottom))}
 }
+
+
+/* تصميم الصفحات الموحد: شريط عنوان ملوّن وتنقل سفلي فقط */
+body{padding-bottom:150px}
+body[data-view="reader"]{--page-accent:#17512f}
+body[data-view="hifz"]{--page-accent:#1d4f7a}
+body[data-view="challenge"]{--page-accent:#7a5612}
+body[data-view="poetry"]{--page-accent:#6e2638}
+body.dark[data-view="reader"]{--page-accent:#23683e}
+body.dark[data-view="hifz"]{--page-accent:#2b6596}
+body.dark[data-view="challenge"]{--page-accent:#96732e}
+body.dark[data-view="poetry"]{--page-accent:#8b3a52}
+.main-nav{display:none!important}
+.menu-toggle{display:none!important}
+.page-heading{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  min-height:62px;margin:0 0 22px;padding:12px 18px;
+  border:1px solid var(--page-accent);border-radius:13px;
+  background:var(--page-accent);box-shadow:0 7px 18px rgba(20,35,25,.12);
+  text-align:center
+}
+.page-heading>div{width:100%;text-align:center}
+.page-heading .eyebrow,.page-heading .page-subtitle{display:none!important}
+.page-heading h1{margin:0;color:#fff;font-family:var(--ui);font-size:1.4rem;font-weight:800;line-height:1.4;text-shadow:none}
+.resume-button{
+  position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);
+  padding:7px 10px;border:1px solid rgba(255,255,255,.45);
+  border-radius:9px;background:rgba(255,255,255,.12);color:#fff
+}
+.resume-button small,.resume-button strong,.resume-icon{color:#fff}
+body:not([data-view="reader"]) .resume-button{display:none!important}
+.section-heading{display:none!important}
+.mobile-bottom-nav{
+  position:fixed;inset:auto 0 0;z-index:24;display:flex!important;
+  align-items:center;justify-content:space-around;gap:3px;width:100%;
+  padding:7px 8px calc(7px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);background:rgba(255,254,250,.97);
+  backdrop-filter:blur(16px);box-shadow:0 -5px 20px rgba(20,35,25,.06)
+}
+.mobile-bottom-nav .nav-link{
+  display:grid;justify-items:center;gap:1px;flex:1;min-width:0;
+  padding:4px 2px;border:0;border-radius:10px;background:transparent;
+  color:var(--muted);font-size:11px;font-weight:800
+}
+.mobile-bottom-nav .nav-link span{font-size:19px;line-height:1.2}
+.mobile-bottom-nav .nav-link small{font-size:11px}
+.mobile-bottom-nav .nav-link.active{
+  background:var(--page-accent);color:#fff
+}
+body.dark .mobile-bottom-nav{background:rgba(27,42,32,.98)}
+.audio-dock{
+  bottom:calc(64px + env(safe-area-inset-bottom));
+  grid-template-columns:minmax(0,1fr) auto auto;
+  gap:9px;width:min(760px,calc(100% - 20px));padding:7px 10px
+}
+.audio-settings-toggle{
+  padding:7px 10px;border:1px solid var(--gold-soft);border-radius:9px;
+  background:var(--surface-soft);color:var(--green);font-size:11px;font-weight:800
+}
+.audio-settings[hidden]{display:none!important}
+.audio-settings{
+  grid-column:1/-1;justify-content:center;padding-top:7px;
+  border-top:1px solid var(--line)
+}
+.audio-dock.settings-open{grid-template-columns:minmax(0,1fr) auto auto}
+.poet-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.poet-button{
+  min-width:0;padding:10px 7px;border:1px solid var(--line);
+  background:var(--surface-soft);color:var(--ink);text-align:center;font-weight:800
+}
+.poet-button:hover,.poet-button.active{
+  border-color:#6e2638;background:#6e2638;color:#fff
+}
+body.dark .poet-button:hover,body.dark .poet-button.active{
+  border-color:#8b3a52;background:#8b3a52;color:#fff
+}
+.poem-verse-card{
+  display:grid;gap:8px;margin:12px 0;padding:13px 14px;
+  border:1px solid var(--gold-soft);border-radius:12px;background:var(--surface-soft)
+}
+.poem-verse-number{
+  width:fit-content;padding:3px 9px;border-radius:20px;
+  background:var(--gold-soft);color:var(--green);font-family:var(--ui);
+  font-size:11px;font-weight:800
+}
+.poem-verse-lines{display:grid;gap:3px;text-align:center}
+.poem-hemistich{
+  margin:0;color:var(--ink);font-family:var(--poetry);
+  font-size:22px;font-weight:700;line-height:1.9
+}
+.explanation-toggle{margin:10px 0 4px}
+.verse-explain[hidden]{display:none!important}
+.verse-explain{font-size:15px;font-weight:600;line-height:1.9;color:var(--ink)}
+@media(max-width:600px){
+  body{padding-bottom:155px}
+  .page-heading{min-height:58px;padding:10px 8px 9px}
+  .page-heading h1{font-size:1.4rem}
+  .resume-button{position:static;transform:none;margin-top:8px;justify-content:center}
+  .page-heading:has(.resume-button:not([hidden])){flex-direction:column;gap:4px}
+  .audio-dock{bottom:calc(62px + env(safe-area-inset-bottom));grid-template-columns:minmax(0,1fr) auto auto;gap:5px;padding:6px 8px}
+  .audio-now-playing strong{font-size:11px}
+  .audio-now-playing small{font-size:10px}
+  .audio-controls{gap:3px}
+  .audio-play{width:32px;height:32px}
+  .audio-control{font-size:15px}
+  .audio-settings-toggle{padding:6px 7px;font-size:10px}
+  .audio-settings{gap:8px;flex-wrap:wrap;font-size:10px}
+  .poet-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .poet-button{font-size:12px;padding:8px 5px}
+  .poem-verse-card{padding:11px 9px}
+  .poem-hemistich{font-size:20px}
+}
