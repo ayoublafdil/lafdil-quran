@@ -635,14 +635,14 @@
     if (!splash || splash.dataset.leaving === "true") return;
     splash.dataset.leaving = "true";
 
-    // Turn the launch screen into small moving shards before removing it.
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const layer = document.createElement("div");
       layer.className = "splash-fragments";
       layer.setAttribute("aria-hidden", "true");
-      const columns = 5;
-      const rows = 6;
 
+      // Create a dense mosaic of separate shards that burst out from the centre.
+      const columns = 10;
+      const rows = 8;
       for (let row = 0; row < rows; row++) {
         for (let column = 0; column < columns; column++) {
           const piece = splash.cloneNode(true);
@@ -655,24 +655,30 @@
           const right = ((column + 1) / columns) * 100;
           const top = (row / rows) * 100;
           const bottom = ((row + 1) / rows) * 100;
-          const cut = 1.2;
+          const gap = 0.65;
           piece.style.clipPath = "polygon(" +
-            left + "% " + (top + cut) + "%," +
-            (right - cut) + "% " + top + "%," +
-            right + "% " + (bottom - cut) + "%," +
-            (left + cut) + "% " + bottom + "%)";
+            left + "% " + (top + gap) + "%," +
+            (right - gap) + "% " + top + "%," +
+            right + "% " + (bottom - gap) + "%," +
+            (left + gap) + "% " + bottom + "%)";
+
           const centerX = (column + 0.5) / columns - 0.5;
           const centerY = (row + 0.5) / rows - 0.5;
-          const distance = 90 + Math.random() * 170;
-          piece.style.setProperty("--shard-x", (centerX * distance * 2 + (Math.random() - .5) * 65) + "px");
-          piece.style.setProperty("--shard-y", (centerY * distance * 2 + 55 + Math.random() * 110) + "px");
-          piece.style.setProperty("--shard-rotate", ((Math.random() - .5) * 42) + "deg");
-          piece.style.setProperty("--shard-delay", (Math.random() * 180) + "ms");
+          const distance = 190 + Math.random() * 260;
+          const jitterX = (Math.random() - 0.5) * 110;
+          const jitterY = (Math.random() - 0.5) * 110;
+          piece.style.setProperty("--shard-x", (centerX * distance * 1.9 + jitterX) + "px");
+          piece.style.setProperty("--shard-y", (centerY * distance * 1.9 + 55 + jitterY) + "px");
+          piece.style.setProperty("--shard-rotate", ((Math.random() - 0.5) * 100) + "deg");
+          piece.style.setProperty("--shard-rotate-x", ((Math.random() - 0.5) * 90) + "deg");
+          piece.style.setProperty("--shard-rotate-y", ((Math.random() - 0.5) * 90) + "deg");
+          piece.style.setProperty("--shard-scale", (0.12 + Math.random() * 0.22).toFixed(2));
+          piece.style.setProperty("--shard-delay", (Math.random() * 260) + "ms");
           layer.append(piece);
         }
       }
       document.body.append(layer);
-      window.setTimeout(() => layer.remove(), 1450);
+      window.setTimeout(() => layer.remove(), 1900);
     }
 
     splash.classList.add("is-leaving");
