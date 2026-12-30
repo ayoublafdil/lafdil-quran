@@ -530,7 +530,28 @@
       player.src = poem.audio;
       player.setAttribute("aria-label", "تشغيل قصيدة " + poem.title);
       audioCard.append(player);
+    } else if (poem.video) {
+      audioMeta.textContent = poem.performer || "تسجيل صوتي للقصيدة";
+      const player = document.createElement("iframe");
+      player.className = "poem-video";
+      player.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(poem.video);
+      player.title = "تسجيل قصيدة " + poem.title;
+      player.loading = "lazy";
+      player.referrerPolicy = "strict-origin-when-cross-origin";
+      player.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      player.allowFullscreen = true;
+      audioCard.append(player);
+    } else if (poem.audioPage) {
+      audioMeta.textContent = poem.performer || "تسجيل متاح على صفحة المصدر";
+      const sourceLink = document.createElement("a");
+      sourceLink.className = "poem-audio-library-link";
+      sourceLink.href = poem.audioPage;
+      sourceLink.target = "_blank";
+      sourceLink.rel = "noopener noreferrer";
+      sourceLink.textContent = "استمع إلى التسجيل الرسمي للقصيدة";
+      audioCard.append(sourceLink);
     } else {
+      audioMeta.textContent = "لم نعثر بعد على تسجيل موثوق مطابق لهذه القصيدة.";
       const libraryLink = document.createElement("a");
       libraryLink.className = "poem-audio-library-link";
       libraryLink.href = "https://poetry.dct.gov.ae/audio-poems";
