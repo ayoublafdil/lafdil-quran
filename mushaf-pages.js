@@ -11,6 +11,7 @@
   let longPressTimer = null;
   let longPressTriggered = false;
   let pendingSelection = null;
+  let pageZoom = Math.max(80, Math.min(140, Number(localStorage.getItem("athar:mushaf-zoom")) || 100));
   const pageName = (n) => String(n).padStart(3, "0");
   const savedBookmark = () => Number(localStorage.getItem("athar:mushaf-bookmark")) || 0;
 
@@ -54,6 +55,10 @@
     imported.setAttribute("role", "img");
     imported.setAttribute("aria-label", "صفحة " + pageNumber + " من مصحف المدينة");
     imported.classList.add("mushaf-vector-page");
+    imported.style.width = pageZoom + "%";
+    imported.style.height = pageZoom + "%";
+    imported.style.maxWidth = "none";
+    imported.style.maxHeight = "none";
     root.append(imported);
     const polygons = [...imported.querySelectorAll(".ayahPolygon")];
     const firstAyah = polygons[0];
@@ -155,8 +160,15 @@
   $("mushaf-pages-settings-toggle").addEventListener("click", () => {
     $("mushaf-pages-settings").hidden = !$("mushaf-pages-settings").hidden;
   });
+  $("mushaf-pages-font-size").value = String(pageZoom);
   $("mushaf-pages-font-size").addEventListener("input", (event) => {
-    $("mushaf-page-lines").style.fontSize = event.target.value + "px";
+    pageZoom = Math.max(80, Math.min(140, Number(event.target.value) || 100));
+    localStorage.setItem("athar:mushaf-zoom", String(pageZoom));
+    const svg = $("mushaf-page-lines").querySelector("svg");
+    if (svg) {
+      svg.style.width = pageZoom + "%";
+      svg.style.height = pageZoom + "%";
+    }
   });
   $("mushaf-pages-theme").addEventListener("click", () => view.classList.toggle("paper-night"));
   $("mushaf-page-paper").addEventListener("pointerdown", (event) => {
