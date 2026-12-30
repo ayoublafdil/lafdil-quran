@@ -635,3 +635,10 @@ body.dark .khatma-wird-counts>div{background:var(--surface-soft)}
 .mushaf-pages-view.paper-night .mushaf-page-line.type-surah-header{color:#d7b66f}
 @media(max-width:600px){.mushaf-pages-header{min-height:54px}.mushaf-page-paper{padding:8px 12px}.mushaf-page-lines{font-size:clamp(21px,6.1vw,27px);line-height:1.85;padding:8px 0}.mushaf-pages-footer{gap:5px;padding:8px}.mushaf-pages-footer button{padding:0 8px;font-size:12px}}
 body.mushaf-pages-open{overflow:hidden}
+
+
+.mushaf-page-lines{width:min(100%,760px);height:100%;min-height:0;display:flex;align-items:center;justify-content:center;padding:0;color:#182c20}
+.mushaf-vector-page{display:block;width:100%;height:100%;max-width:760px;object-fit:contain;overflow:visible}
+.mushaf-vector-page .ayahPolygon{cursor:pointer;transition:fill-opacity .15s}
+.mushaf-vector-page .ayahPolygon.on{fill:#d6ad64!important;fill-opacity:.38!important}
+.mushaf-pages-view.paper-night .mushaf-vector-page .ayahPolygon.on{fill:#c79b50!important;fill-opacity:.42!important}
