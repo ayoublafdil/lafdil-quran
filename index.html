@@ -15,9 +15,9 @@
     html,body{margin:0;min-height:100%;background:#071f1c}
     #splash-screen{position:fixed!important;inset:0!important;z-index:2147483647!important;display:grid!important;place-items:center!important;min-height:100vh;min-height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,rgba(42,111,87,.38),transparent 48%),linear-gradient(145deg,#061f1b 0%,#0c3c32 56%,#071f1c 100%);color:#fff}
   </style>
-  <link rel="stylesheet" href="style.css?v=27">
+  <link rel="stylesheet" href="style.css?v=28">
   <script src="poetry-data.js?v=30" defer></script>
-  <script src="script.js?v=35" defer></script>
+  <script src="script.js?v=36" defer></script>
   <script src="mushaf-pages.js?v=7" defer></script>
 </head>
 <body class="auth-locked" data-view="reader">
@@ -53,7 +53,7 @@
   <header class="topbar">
     <a class="brand" href="#home" aria-label="أثر، الصفحة الرئيسية"><strong>أثَر</strong></a>
     <div class="top-actions">
-      <div class="points-pill" aria-label="رصيد النقاط"><span aria-hidden="true">✧</span><strong id="points-total">0</strong><small>نقطة</small></div>
+      <button class="points-pill" id="open-rewards" type="button" aria-label="افتح مكافآتي، رصيد النقاط"><span aria-hidden="true">✧</span><strong id="points-total">0</strong><small>نقطة</small></button>
       <div class="account-menu-wrap">
         <button class="account-menu-toggle" id="account-menu-toggle" type="button" aria-expanded="false" aria-controls="account-menu" aria-label="قائمة الحساب"><span class="auth-avatar" id="auth-avatar">م</span></button>
         <div class="account-menu card" id="account-menu" hidden>
@@ -221,6 +221,14 @@
           <div class="poem-content" id="poem-content"><div class="empty-state card">اختر شاعراً لعرض قصائده.</div></div>
         </div>
       </div>
+    </section>
+    <section class="view-panel rewards-page" id="view-rewards" aria-labelledby="rewards-heading" hidden>
+      <div class="rewards-back-row"><button class="secondary-button rewards-back-button" id="rewards-back" type="button">‹ رجوع</button><span class="rewards-eyebrow">رحلتك وإنجازاتك</span></div>
+      <h2 class="visually-hidden" id="rewards-heading">مكافآتي</h2>
+      <section class="rewards-total-card card" aria-label="مجموع النقاط"><span class="rewards-card-label">مجموع نقاطك</span><strong id="rewards-points-total">0</strong><small>نقطة مكتسبة</small></section>
+      <section class="rewards-level-card card" aria-label="المستوى الحالي"><div class="rewards-section-heading"><h3>مستواك الحالي</h3><strong id="rewards-level-name">مبتدئ</strong></div><div class="rewards-progress-track" role="progressbar" aria-label="التقدم نحو المستوى التالي" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="rewards-level-track"><span id="rewards-level-fill"></span></div><div class="rewards-progress-caption"><small id="rewards-level-current">0 نقطة</small><small id="rewards-level-next">500 نقطة للمستوى التالي</small></div></section>
+      <section class="rewards-daily-card card" aria-label="التحدي اليومي"><div class="rewards-section-heading"><h3>تحدي اليوم</h3><strong id="rewards-daily-count">0 / 10</strong></div><p>أكمل 10 إجابات صحيحة لتحصل على 50 نقطة إضافية.</p><div class="rewards-progress-track" role="progressbar" aria-label="إنجاز التحدي اليومي" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="rewards-daily-track"><span id="rewards-daily-fill"></span></div><small id="rewards-daily-status" aria-live="polite">لم تكتمل مكافأة اليوم بعد.</small></section>
+      <section class="rewards-badges-section" aria-labelledby="rewards-badges-heading"><div class="rewards-section-heading"><h3 id="rewards-badges-heading">أوسمتك</h3><small>إنجازاتك في رحلتك القرآنية</small></div><div class="rewards-badges-grid" id="rewards-badges"></div></section>
     </section>
     <nav class="mobile-bottom-nav" aria-label="التنقل بين أقسام التطبيق">
       <button class="nav-link active" type="button" data-view="reader" aria-current="page"><span>۞</span><small>المصحف</small></button>
