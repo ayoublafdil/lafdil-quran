@@ -116,7 +116,7 @@
       name: state.surah.name
     };
     storage.set("position", position);
-    $("#last-position-label").textContent = "سورة " + position.name + " · آية " + position.ayah;
+    $("#last-position-label").textContent = (position.name || "").replace(/^سورة\s*/, "") + " · آية " + position.ayah;
   }
 
   function highlightCurrent(scroll) {
@@ -1038,6 +1038,28 @@
   }
 
   function bindEvents() {
+    const accountToggle = $("#account-menu-toggle");
+    const accountMenu = $("#account-menu");
+    if (accountToggle && accountMenu) {
+      accountToggle.addEventListener("click", () => {
+        const open = accountMenu.hidden;
+        accountMenu.hidden = !open;
+        accountToggle.setAttribute("aria-expanded", String(open));
+      });
+      document.addEventListener("click", (event) => {
+        if (!event.target.closest(".account-menu-wrap")) {
+          accountMenu.hidden = true;
+          accountToggle.setAttribute("aria-expanded", "false");
+        }
+      });
+      accountMenu.addEventListener("click", (event) => {
+        if (event.target.closest("#ambient-open")) event.stopPropagation();
+        else if (event.target.closest("button")) {
+          accountMenu.hidden = true;
+          accountToggle.setAttribute("aria-expanded", "false");
+        }
+      });
+    }
     const replaySplash = $("#replay-splash");
     if (replaySplash) replaySplash.addEventListener("click", showSplash);
     // Delegate navigation clicks so links keep working after menu/layout changes.
@@ -1149,7 +1171,7 @@
     $("#challenge-streak").textContent = "0";
     $("#audio-reciter-name").textContent = reciters[$("#reciter-select").value] || "القارئ المختار";
     const saved = storage.get("position", null);
-    if (saved) $("#last-position-label").textContent = "سورة " + saved.name + " · آية " + saved.ayah;
+    if (saved) $("#last-position-label").textContent = (saved.name || "").replace(/^سورة\s*/, "") + " · آية " + saved.ayah;
     renderPoet("المتنبي");
     await loadReciters();
     await initSurahs();
