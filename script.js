@@ -692,6 +692,74 @@
     window.setTimeout(dismissSplash, 4000);
   }
 
+
+  const ambientSources = {
+    rain: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Sound_of_light_rainfall.ogg",
+    birds: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Bird_singing.ogg"
+  };
+
+  function initAmbientAudio() {
+    const audio = $("#ambient-audio");
+    const select = $("#ambient-select");
+    const volume = $("#ambient-volume");
+    const output = $("#ambient-volume-value");
+    const toggle = $("#ambient-toggle");
+    if (!audio || !select || !volume || !output || !toggle) return;
+
+    const savedVolume = storage.get("ambientVolume", 18);
+    const savedSound = storage.get("ambientSound", "rain");
+    volume.value = String(Math.max(0, Math.min(100, Number(savedVolume) || 0)));
+    output.textContent = volume.value + "%";
+    select.value = ambientSources[savedSound] ? savedSound : "rain";
+    audio.volume = Number(volume.value) / 100;
+    audio.src = ambientSources[select.value];
+
+    volume.addEventListener("input", () => {
+      audio.volume = Number(volume.value) / 100;
+      output.textContent = volume.value + "%";
+      storage.set("ambientVolume", Number(volume.value));
+    });
+
+    select.addEventListener("change", () => {
+      const wasPlaying = !audio.paused;
+      audio.pause();
+      audio.src = ambientSources[select.value];
+      storage.set("ambientSound", select.value);
+      if (wasPlaying) {
+        audio.play().catch(() => {
+          toggle.textContent = "▶ تشغيل";
+          toggle.setAttribute("aria-pressed", "false");
+          showToast("اضغط تشغيل لبدء الصوت المختار.");
+        });
+      }
+    });
+
+    toggle.addEventListener("click", () => {
+      if (audio.paused) {
+        audio.play().then(() => {
+          toggle.textContent = "Ⅱ إيقاف";
+          toggle.setAttribute("aria-pressed", "true");
+        }).catch(() => showToast("تعذر تشغيل الصوت. تحقق من اتصال الإنترنت ثم حاول مجدداً."));
+      } else {
+        audio.pause();
+      }
+    });
+
+    audio.addEventListener("play", () => {
+      toggle.textContent = "Ⅱ إيقاف";
+      toggle.setAttribute("aria-pressed", "true");
+    });
+    audio.addEventListener("pause", () => {
+      toggle.textContent = "▶ تشغيل";
+      toggle.setAttribute("aria-pressed", "false");
+    });
+    audio.addEventListener("error", () => {
+      showToast("تعذر تحميل صوت الطبيعة. تحقق من اتصال الإنترنت.");
+      toggle.textContent = "▶ تشغيل";
+      toggle.setAttribute("aria-pressed", "false");
+    });
+  }
+
   function bindEvents() {
     const replaySplash = $("#replay-splash");
     if (replaySplash) replaySplash.addEventListener("click", showSplash);
@@ -795,6 +863,7 @@
     window.setTimeout(dismissSplash, 4000);
     buildPoetList();
     bindEvents();
+    initAmbientAudio();
     setPoints(state.points);
     $("#correct-answers").textContent = state.correctAnswers;
     $("#challenge-streak").textContent = "0";
