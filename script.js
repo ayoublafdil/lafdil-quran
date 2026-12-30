@@ -630,6 +630,26 @@
     });
   }
 
+  function dismissSplash() {
+    const splash = $("#splash-screen");
+    if (!splash) return;
+    splash.classList.add("is-leaving");
+    window.setTimeout(() => splash.remove(), 650);
+  }
+
+  function showSplash() {
+    const existing = $("#splash-screen");
+    if (existing) existing.remove();
+    const splash = document.createElement("div");
+    splash.className = "splash-screen";
+    splash.id = "splash-screen";
+    splash.setAttribute("role", "status");
+    splash.setAttribute("aria-label", "مرحباً بك في أثَر");
+    splash.innerHTML = '<div class="splash-glow" aria-hidden="true"></div><div class="splash-content"><div class="splash-emblem"><span>أثَر</span></div><h1>أثَر</h1><p>رفيقك إلى القرآن والشعر والمعرفة</p><small>نورٌ يبقى وأثرٌ لا يزول</small></div>';
+    document.body.append(splash);
+    window.setTimeout(dismissSplash, 1300);
+  }
+
   function bindEvents() {
     // Delegate navigation clicks so links keep working after menu/layout changes.
     document.addEventListener("click", (event) => {
