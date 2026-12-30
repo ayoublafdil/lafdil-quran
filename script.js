@@ -827,7 +827,11 @@
   }
 
   async function startHifz(surahNumber, targetAyah) {
-    const number = Number(surahNumber || $("#hifz-surah-select").value || 1);
+    const requestedNumber = (typeof surahNumber === "number" || typeof surahNumber === "string") ? Number(surahNumber) : NaN;
+    const selectedNumber = Number($("#hifz-surah-select").value || 1);
+    const number = Number.isInteger(requestedNumber) && requestedNumber >= 1 && requestedNumber <= 114
+      ? requestedNumber
+      : (Number.isInteger(selectedNumber) && selectedNumber >= 1 && selectedNumber <= 114 ? selectedNumber : 1);
     const mode = $("#hide-level").value;
     $("#hifz-surah-select").value = String(number);
     const root = $("#hifz-content");
@@ -1637,7 +1641,7 @@
       }
     });
 
-    $("#start-hifz").addEventListener("click", startHifz);
+    $("#start-hifz").addEventListener("click", () => startHifz());
     $("#start-challenge").addEventListener("click", startChallenge);
 
     $("#poet-list").addEventListener("click", (event) => {
