@@ -136,9 +136,11 @@
       text.textContent = ayah.text;
       text.addEventListener("click", () => {
         state.currentIndex = index;
+        state.audioUrl = "";
         highlightCurrent(false);
         updatePosition();
         $("#audio-title").textContent = state.surah.name + " · الآية " + ayah.numberInSurah;
+        playCurrentAyah();
         openTafsir(ayah);
       });
       root.append(text);
