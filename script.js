@@ -494,14 +494,29 @@
     poet.className = "poet-name";
     poet.textContent = poem.poet + " — " + poem.attribution;
     card.append(title, poet);
+    const explanations = poem.verses.map(verse => (verse.explanation || "").trim()).filter(Boolean);
+    const sameGeneralExplanation = explanations.length === poem.verses.length &&
+      new Set(explanations).size === 1;
+
+    if (sameGeneralExplanation) {
+      const overview = document.createElement("p");
+      overview.className = "verse-explain poem-overview";
+      overview.textContent = "فكرة عامة عن القصيدة: " + explanations[0];
+      card.append(overview);
+    }
+
     poem.verses.forEach((verse, i) => {
       const block = document.createElement("div");
       block.className = "poem-verse";
       block.textContent = verse.text;
-      const explanation = document.createElement("p");
-      explanation.className = "verse-explain";
-      explanation.textContent = "شرح البيت " + (i + 1) + ": " + verse.explanation;
-      card.append(block, explanation);
+      if (!sameGeneralExplanation && verse.explanation) {
+        const explanation = document.createElement("p");
+        explanation.className = "verse-explain";
+        explanation.textContent = "شرح البيت " + (i + 1) + ": " + verse.explanation;
+        card.append(block, explanation);
+      } else {
+        card.append(block);
+      }
     });
     const source = document.createElement("p");
     source.className = "source-note";
