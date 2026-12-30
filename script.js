@@ -36,8 +36,55 @@ function challengePool(range){const list=state.surahs.filter(s=>range!=='juzamma
 async function startChallenge(){if(!state.surahs.length){toast('انتظر تحميل قائمة السور');return}const pool=challengePool($('#challenge-range').value);try{const picked=pool[Math.floor(Math.random()*pool.length)];const d=await getJSON(API+'/surah/'+picked.number+'/quran-uthmani');const verses=d.ayahs.filter((a,i)=>i<d.ayahs.length-1);const chosen=[];for(let i=0;i<Math.min(10,verses.length);i++){const a=verses[Math.floor(Math.random()*verses.length)];if(!chosen.some(x=>x.number===a.number))chosen.push(a)}state.challenge={items:chosen.map(a=>({surah:d,ayah:a,next:d.ayahs[a.numberInSurah]})),index:0,score:0,locked:false,streak:0};renderChallengeQuestion()}catch(e){toast('تعذر إعداد التحدي')}}
 function renderChallengeQuestion(){const c=state.challenge,root=$('#challenge-content');if(c.index>=c.items.length){root.innerHTML='<div class="empty-state"><h3>انتهى التحدي</h3><p>إجابات صحيحة: '+c.score+' من '+c.items.length+'</p><button class="gold-button" id="challenge-again">تحدٍّ جديد</button></div>';$('#challenge-again').onclick=startChallenge;return}const item=c.items[c.index];root.innerHTML='<p>السؤال '+(c.index+1)+' من '+c.items.length+' · سورة '+escapeHTML(item.surah.name)+'</p><div class="challenge-question">'+escapeHTML(item.ayah.text)+'</div><p>ما الآية التالية؟</p><div id="answer-options"></div>';const options=[item.next.text];const distractors=item.surah.ayahs.filter(a=>a.numberInSurah!==item.next.numberInSurah).map(a=>a.text).filter(t=>!options.includes(t));distractors.sort(()=>Math.random()-.5);while(options.length<4&&distractors.length)options.push(distractors.pop());options.sort(()=>Math.random()-.5).forEach(text=>{const b=document.createElement('button');b.className='answer-option';b.textContent=text;b.onclick=()=>answerChallenge(b,text===item.next.text);$('#answer-options').append(b)})}
 function answerChallenge(button,correct){const c=state.challenge;if(c.locked)return;c.locked=true;$$('.answer-option').forEach(b=>{b.disabled=true;if(b.textContent===c.items[c.index].next.text)b.classList.add('correct')});if(correct){button.classList.add('correct');c.score++;c.streak++;setPoints(state.points+10)}else{button.classList.add('wrong');c.streak=0}state.bestStreak=Math.max(state.bestStreak,c.streak);store.set('bestStreak',state.bestStreak);$('#challenge-streak').textContent=c.streak;$('#best-streak').textContent=state.bestStreak;const msg=document.createElement('p');msg.textContent=correct?'إجابة صحيحة! +10 نقاط':'ليست الإجابة الصحيحة، حاول في السؤال التالي.';$('#challenge-content').append(msg);const next=document.createElement('button');next.className='gold-button';next.textContent='السؤال التالي';next.onclick=()=>{c.index++;c.locked=false;renderChallengeQuestion()};$('#challenge-content').append(next)}
-function renderPoetry(filter='all'){const root=$('#poetry-list');root.innerHTML='';POEMS.filter(p=>filter==='all'||p.poet===filter).forEach((p,pi)=>{const card=document.createElement('article');card.className='poetry-card';card.innerHTML='<h3>'+escapeHTML(p.title)+'</h3><span class="poet-name">'+escapeHTML(p.poet)+'</span>';p.verses.forEach((v,i)=>{const verse=document.createElement('div');verse.className='poem-verse';verse.dataset.verse=pi+'-'+i;verse.innerHTML='<span>'+escapeHTML(v[0])+'</span><span>'+escapeHTML(v[1])+'</span>';card.append(verse);const explain=document.createElement('p');explain.className='verse-explain';explain.textContent='الشرح: '+v[2];card.append(explain)});const actions=document.createElement('div');actions.className='poem-actions';const speak=document.createElement('button');speak.textContent='▶ استمع إلى الإلقاء';speak.onclick=()=>speakPoem(p,card);const stop=document.createElement('button');stop.textContent='إيقاف الإلقاء';stop.onclick=()=>{if('speechSynthesis'in window)speechSynthesis.cancel();$$('.verse-speaking').forEach(x=>x.classList.remove('verse-speaking'))};actions.append(speak,stop);card.append(actions);const source=document.createElement('p');source.className='source-note';source.textContent='مرجع أدبي: '+p.source+'. النصوص مختارات مشهورة، والشرح موجز تعليمي.';card.append(source);root.append(card)})}
-function speakPoem(poem,card){if(!('speechSynthesis'in window)){toast('الإلقاء الصوتي غير مدعوم في هذا المتصفح');return}speechSynthesis.cancel();const lines=poem.verses.map(v=>v[0]+'، '+v[1]);let i=0;const next=()=>{if(i>=lines.length)return;const utter=new SpeechSynthesisUtterance(lines[i]);utter.lang='ar-SA';utter.rate=.85;const node=card.querySelectorAll('.poem-verse')[i];$$('.verse-speaking').forEach(x=>x.classList.remove('verse-speaking'));node.classList.add('verse-speaking');node.scrollIntoView({behavior:'smooth',block:'center'});utter.onend=()=>{i++;next()};speechSynthesis.speak(utter)};next()}
+function renderPoetry(filter='all'){
+  const root=$('#poetry-list');
+  root.innerHTML='';
+  POEMS.filter(p=>filter==='all'||p.poet===filter).forEach((p,pi)=>{
+    const card=document.createElement('article');
+    card.className='poetry-card';
+    const heading=document.createElement('h3');
+    heading.textContent=p.title;
+    const poet=document.createElement('span');
+    poet.className='poet-name';
+    poet.textContent=p.poet;
+    card.append(heading,poet);
+    p.verses.forEach((v,i)=>{
+      const verse=document.createElement('div');
+      verse.className='poem-verse';
+      verse.dataset.verse=pi+'-'+i;
+      const first=document.createElement('span');
+      const second=document.createElement('span');
+      first.textContent=v[0];
+      second.textContent=v[1];
+      verse.append(first,second);
+      card.append(verse);
+      const explain=document.createElement('p');
+      explain.className='verse-explain';
+      explain.textContent='الشرح: '+v[2];
+      card.append(explain);
+    });
+    const audioUrl=typeof p.audioUrl==='string'?p.audioUrl.trim():'';
+    if(audioUrl){
+      const audio=document.createElement('audio');
+      audio.className='poem-audio';
+      audio.controls=true;
+      audio.preload='none';
+      audio.src=audioUrl;
+      audio.setAttribute('aria-label','تسجيل الإلقاء البشري لقصيدة '+p.title);
+      card.append(audio);
+    }else{
+      const unavailable=document.createElement('p');
+      unavailable.className='poem-audio-note';
+      unavailable.textContent='لا يتوفر تسجيل إلقاء بشري لهذه القصيدة حالياً.';
+      card.append(unavailable);
+    }
+    const source=document.createElement('p');
+    source.className='source-note';
+    source.textContent='مرجع أدبي: '+p.source+'. النصوص مختارات مشهورة، والشرح موجز تعليمي.';
+    card.append(source);
+    root.append(card);
+  });
+}
 function initTheme(){const dark=store.get('dark',false);document.body.classList.toggle('dark',dark);$('#theme-toggle').textContent=dark?'☀':'☾';$('#theme-toggle').onclick=()=>{const value=!document.body.classList.contains('dark');document.body.classList.toggle('dark',value);store.set('dark',value);$('#theme-toggle').textContent=value?'☀':'☾'}}
 function bindEvents(){$$('.nav-link').forEach(b=>b.onclick=()=>switchView(b.dataset.view));$('#menu-toggle').onclick=()=>$('.main-nav').classList.toggle('menu-open');$('#surah-select').onchange=e=>loadSurah(Number(e.target.value));$('#search-button').onclick=searchQuran;$('#quran-search').addEventListener('keydown',e=>{if(e.key==='Enter')searchQuran()});$('#quran-search').addEventListener('input',()=>{clearTimeout(state.searchTimer);state.searchTimer=setTimeout(()=>{if($('#quran-search').value.trim().length>=3)searchQuran()},650)});$('#resume-reading').onclick=()=>{const p=store.get('position',null);if(p)loadSurah(p.surah,p.ayah);else toast('لم يتم حفظ موضع قراءة بعد')};$('#show-tafsir-current').onclick=()=>{if(state.ayahs[state.current])openTafsir(state.ayahs[state.current])};$('#close-drawer').onclick=closeDrawer;$('#drawer-backdrop').onclick=closeDrawer;$('#audio-play').onclick=()=>{const a=$('#audio-element');if(a.paused)playCurrent();else a.pause()};$('#audio-prev').onclick=()=>stepAudio(-1);$('#audio-next').onclick=()=>stepAudio(1);$('#audio-speed').onchange=()=>{$('#audio-element').playbackRate=Number($('#audio-speed').value)};$('#reciter-select').onchange=()=>{state.audioUrl=null;if(!$('#audio-element').paused)playCurrent();$('#audio-reciter-name').textContent=RECITERS[$('#reciter-select').value]};$('#audio-element').onended=()=>{if(state.current<state.ayahs.length-1)stepAudio(1);else if($('#repeat-surah').checked){state.current=0;playCurrent()}else{$('#audio-play').textContent='▶'}};$('#audio-element').onpause=()=>$('#audio-play').textContent='▶';$('#audio-element').onplay=()=>$('#audio-play').textContent='Ⅱ';$('#start-hifz').onclick=startHifz;$('#start-challenge').onclick=startChallenge;$('#poet-filters').onclick=e=>{const b=e.target.closest('[data-poet]');if(!b)return;$$('.filter-chip').forEach(x=>x.classList.toggle('active',x===b));renderPoetry(b.dataset.poet)};initTheme()}
 async function init(){bindEvents();setPoints(state.points);$('#best-streak').textContent=state.bestStreak;$('#challenge-streak').textContent='0';const pos=store.get('position',null);if(pos)$('#last-position-label').textContent='سورة '+pos.name+' · آية '+pos.ayah;await initSurahs()}
