@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=3">
-  <script src="poetry-data.js?v=7" defer></script>
-  <script src="script.js?v=4" defer></script>
+  <script src="poetry-data.js?v=8" defer></script>
+  <script src="script.js?v=5" defer></script>
 </head>
 <body>
   <div class="page-backdrop" aria-hidden="true"></div>
@@ -51,12 +51,15 @@
       <div class="reader-toolbar card">
         <label class="field"><span>السورة</span><select id="surah-select"><option value="1">جارٍ تحميل السور…</option></select></label>
         <label class="field"><span>القارئ</span><select id="reciter-select">
+          <option value="ar.alafasy" selected>مشاري العفاسي</option>
           <option value="ar.husary">محمود خليل الحصري</option>
           <option value="ar.minshawi">محمد صديق المنشاوي</option>
-          <option value="ar.abdulbasitmurattal">عبد الباسط عبد الصمد</option>
-          <option value="ar.alafasy" selected>مشاري العفاسي</option>
-          <option value="ar.mahermuaiqly">ماهر المعيقلي</option>
-          <option value="ar.abdullahbasfar">عبد الله بصفر</option>
+          <option value="ar.abdulbasit">عبد الباسط عبد الصمد</option>
+          <option value="ar.sudais">عبد الرحمن السديس</option>
+          <option value="ar.shuraim">سعود الشريم</option>
+          <option value="ar.ajamy">أحمد العجمي</option>
+          <option value="ar.muhammadayoub">محمد أيوب</option>
+          <option value="ar.hudhaify">علي الحذيفي</option>
         </select></label>
         <button class="primary-button" id="play-surah" type="button">▶ تلاوة السورة</button>
         <form class="search-form" id="quran-search-form" role="search">
@@ -131,6 +134,7 @@
               <source id="poem-audio-source" src="" type="audio/mpeg">
               متصفحك لا يدعم تشغيل الصوت.
             </audio>
+            <a class="secondary-button" id="poetry-audio-library" href="https://poetry.dct.gov.ae/audio-poems" target="_blank" rel="noopener" hidden>افتح مكتبة القصائد المسموعة</a>
             <p class="audio-disclaimer" id="poem-audio-status">سيظهر المشغل عند توفر ملف MP3 موثوق ومصرّح باستخدامه.</p>
           </section>
           <div class="poem-content" id="poem-content"><div class="empty-state card">اختر شاعراً لعرض قصائده.</div></div>
