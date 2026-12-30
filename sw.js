@@ -1,4 +1,4 @@
-const C='hifz-v11';
+const C='hifz-v12';
 const F=[
   './',
   'index.html',
@@ -9,7 +9,7 @@ const F=[
   'mushaf.html',
   'mushaf.css',
   'mushaf.js',
-  'manifest.json?v=2',
+  'manifest.json?v=3',
   'icon.svg?v=2',
   'icon-192.png',
   'icon-512.png'
