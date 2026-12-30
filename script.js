@@ -1019,7 +1019,7 @@
 
   async function init() {
     // Show the brand briefly, then reveal the login or the saved app session.
-    window.setTimeout(dismissSplash, 1100);
+    window.setTimeout(dismissSplash, 5000);
     initAuth();
     buildPoetList();
     bindEvents();
