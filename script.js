@@ -81,7 +81,7 @@
     quranPlayer.hidden = !showQuranPlayer;
     // Force visibility because the dock has an explicit CSS display rule.
     quranPlayer.style.setProperty("display", showQuranPlayer ? "grid" : "none", "important");
-    $(".view-panel").forEach((panel) => {
+    $$(".view-panel").forEach((panel) => {
       const active = panel.id === "view-" + name;
       panel.classList.toggle("active", active);
       panel.hidden = !active;
