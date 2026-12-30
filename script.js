@@ -685,60 +685,132 @@
     });
   }
 
+  function createSplashSnapshot() {
+    const canvas = document.createElement("canvas");
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const width = Math.max(1, Math.round(window.innerWidth * dpr));
+    const height = Math.max(1, Math.round(window.innerHeight * dpr));
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.scale(dpr, dpr);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, "#061f1b");
+    bg.addColorStop(.56, "#0c3c32");
+    bg.addColorStop(1, "#071f1c");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const glow = ctx.createRadialGradient(w * .5, h * .42, 0, w * .5, h * .42, Math.max(w, h) * .48);
+    glow.addColorStop(0, "rgba(42,111,87,.42)");
+    glow.addColorStop(1, "rgba(42,111,87,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = "rgba(220,190,122,.15)";
+    ctx.lineWidth = 1;
+    for (const [x,y,size] of [[w-35, -115, 250],[35,h+115,260]]) {
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.rotate(Math.PI/4);
+      ctx.strokeRect(-size/2,-size/2,size,size);
+      ctx.restore();
+    }
+
+    const cx = w / 2;
+    const cy = h * .43;
+    const box = Math.min(112, w * .29);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(Math.PI / 4);
+    const emblem = ctx.createLinearGradient(-box/2,-box/2,box/2,box/2);
+    emblem.addColorStop(0,"rgba(255,255,255,.10)");
+    emblem.addColorStop(1,"rgba(255,255,255,.015)");
+    ctx.fillStyle = emblem;
+    ctx.strokeStyle = "rgba(231,202,143,.78)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-box/2,-box/2,box,box,25);
+    else ctx.rect(-box/2,-box/2,box,box);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.direction = "rtl";
+    ctx.fillStyle = "#efdba9";
+    ctx.font = "800 34px Cairo, sans-serif";
+    ctx.fillText("أثَر", cx, cy);
+    ctx.font = "800 34px Cairo, sans-serif";
+    ctx.fillText("أثَر", cx, cy + 92);
+    ctx.fillStyle = "rgba(255,255,255,.84)";
+    ctx.font = "500 14px Cairo, sans-serif";
+    ctx.fillText("رفيقك إلى القرآن والشعر والمعرفة", cx, cy + 126);
+    ctx.fillStyle = "rgba(255,255,255,.54)";
+    ctx.font = "400 12px Cairo, sans-serif";
+    ctx.fillText("نورٌ يبقى وأثرٌ لا يزول", cx, cy + 164);
+    try { return canvas.toDataURL("image/jpeg", .88); } catch (_) { return null; }
+  }
+
+  function createShatterLayer() {
+    const image = createSplashSnapshot();
+    if (!image) return null;
+    const layer = document.createElement("div");
+    layer.className = "splash-shatter-layer";
+    layer.setAttribute("aria-hidden", "true");
+
+    const columns = window.innerWidth < 480 ? 8 : 10;
+    const rows = 7;
+    const points = [];
+    for (let row = 0; row <= rows; row++) {
+      points[row] = [];
+      for (let col = 0; col <= columns; col++) {
+        const jitterX = col === 0 || col === columns ? 0 : (Math.random() - .5) * 3.2;
+        const jitterY = row === 0 || row === rows ? 0 : (Math.random() - .5) * 3.2;
+        points[row][col] = { x: col / columns * 100 + jitterX, y: row / rows * 100 + jitterY };
+      }
+    }
+
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < columns; col++) {
+        const a = points[row][col], b = points[row][col + 1];
+        const c = points[row + 1][col + 1], d = points[row + 1][col];
+        const centerX = (col + .5) / columns - .5;
+        const centerY = (row + .5) / rows - .5;
+        const direction = Math.atan2(centerY, centerX);
+        const distance = 130 + Math.random() * 210;
+        const piece = document.createElement("i");
+        piece.className = "splash-shard";
+        piece.style.backgroundImage = 'url("' + image + '")';
+        piece.style.clipPath = "polygon(" + a.x + "% " + a.y + "%," + b.x + "% " + b.y + "%," + c.x + "% " + c.y + "%," + d.x + "% " + d.y + "%)";
+        piece.style.setProperty("--shard-x", (Math.cos(direction) * distance + (Math.random() - .5) * 75) + "px");
+        piece.style.setProperty("--shard-y", (Math.sin(direction) * distance + 95 + Math.random() * 125) + "px");
+        piece.style.setProperty("--shard-rx", ((Math.random() - .5) * 115) + "deg");
+        piece.style.setProperty("--shard-ry", ((Math.random() - .5) * 115) + "deg");
+        piece.style.setProperty("--shard-rz", ((Math.random() - .5) * 100) + "deg");
+        piece.style.setProperty("--shard-delay", (Math.random() * 115) + "ms");
+        piece.style.setProperty("--shard-duration", (900 + Math.random() * 240) + "ms");
+        layer.append(piece);
+      }
+    }
+    document.body.append(layer);
+    window.setTimeout(() => layer.remove(), 1450);
+    return layer;
+  }
+
   function dismissSplash() {
     const splash = $("#splash-screen");
     if (!splash || splash.dataset.leaving === "true") return;
     splash.dataset.leaving = "true";
-
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const layer = document.createElement("div");
-      layer.className = "splash-fragments";
-      layer.setAttribute("aria-hidden", "true");
-
-      // Create a dense mosaic of separate shards that burst out from the centre.
-      const columns = 10;
-      const rows = 8;
-      for (let row = 0; row < rows; row++) {
-        for (let column = 0; column < columns; column++) {
-          const piece = splash.cloneNode(true);
-          piece.removeAttribute("id");
-          piece.removeAttribute("role");
-          piece.removeAttribute("aria-label");
-          piece.className = "splash-fragment";
-          piece.style.background = getComputedStyle(splash).background;
-
-          const left = (column / columns) * 100;
-          const right = ((column + 1) / columns) * 100;
-          const top = (row / rows) * 100;
-          const bottom = ((row + 1) / rows) * 100;
-          const gap = 0.65;
-          piece.style.clipPath = "polygon(" +
-            left + "% " + (top + gap) + "%," +
-            (right - gap) + "% " + top + "%," +
-            right + "% " + (bottom - gap) + "%," +
-            (left + gap) + "% " + bottom + "%)";
-
-          const centerX = (column + 0.5) / columns - 0.5;
-          const centerY = (row + 0.5) / rows - 0.5;
-          const distance = 190 + Math.random() * 260;
-          const jitterX = (Math.random() - 0.5) * 110;
-          const jitterY = (Math.random() - 0.5) * 110;
-          piece.style.setProperty("--shard-x", (centerX * distance * 1.9 + jitterX) + "px");
-          piece.style.setProperty("--shard-y", (centerY * distance * 1.9 + 55 + jitterY) + "px");
-          piece.style.setProperty("--shard-rotate", ((Math.random() - 0.5) * 100) + "deg");
-          piece.style.setProperty("--shard-rotate-x", ((Math.random() - 0.5) * 90) + "deg");
-          piece.style.setProperty("--shard-rotate-y", ((Math.random() - 0.5) * 90) + "deg");
-          piece.style.setProperty("--shard-scale", (0.12 + Math.random() * 0.22).toFixed(2));
-          piece.style.setProperty("--shard-delay", (Math.random() * 260) + "ms");
-          layer.append(piece);
-        }
-      }
-      document.body.append(layer);
-      window.setTimeout(() => layer.remove(), 1350);
-    }
-
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduceMotion) createShatterLayer();
     splash.classList.add("is-leaving");
-    window.setTimeout(() => splash.remove(), 320);
+    window.setTimeout(() => splash.remove(), reduceMotion ? 420 : 220);
   }
 
   function showSplash() {
