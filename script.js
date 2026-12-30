@@ -1156,6 +1156,85 @@
     root.append(card);
   }
 
+  function bindDataBackup() {
+    const exportButton = $("#export-data");
+    const importButton = $("#import-data");
+    const fileInput = $("#import-data-file");
+
+    if (exportButton) exportButton.addEventListener("click", () => {
+      const entries = {};
+      for (let index = 0; index < localStorage.length; index++) {
+        const key = localStorage.key(index);
+        if (key && key.startsWith("rafiq:")) entries[key] = localStorage.getItem(key);
+      }
+      const backup = {
+        format: "athar-local-backup",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        entries
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "athar-backup-" + localDateKey() + ".json";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("تم تجهيز نسخة احتياطية من تقدمك على هذا الجهاز.");
+    });
+
+    if (importButton && fileInput) importButton.addEventListener("click", () => fileInput.click());
+
+    if (fileInput) fileInput.addEventListener("change", async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      try {
+        if (file.size > 2 * 1024 * 1024) throw new Error("حجم ملف النسخة الاحتياطية أكبر من 2 ميغابايت.");
+        const backup = JSON.parse(await file.text());
+        if (!backup || backup.format !== "athar-local-backup" || backup.version !== 1 ||
+            !backup.entries || typeof backup.entries !== "object" || Array.isArray(backup.entries)) {
+          throw new Error("ملف النسخة الاحتياطية غير صالح أو غير مدعوم.");
+        }
+
+        const entries = Object.entries(backup.entries);
+        if (!entries.length) throw new Error("لا يحتوي الملف على بيانات محفوظة.");
+        for (const [key, value] of entries) {
+          if (!key.startsWith("rafiq:") || typeof value !== "string") {
+            throw new Error("يحتوي الملف على بيانات غير صالحة.");
+          }
+          JSON.parse(value);
+        }
+
+        if (!window.confirm("سيتم استعادة " + entries.length +
+            " عنصراً من النسخة الاحتياطية، وقد تستبدل بيانات حالية بالمفاتيح نفسها. هل تريد المتابعة؟")) return;
+
+        const previous = new Map();
+        try {
+          entries.forEach(([key, value]) => {
+            previous.set(key, localStorage.getItem(key));
+            localStorage.setItem(key, value);
+          });
+        } catch (error) {
+          previous.forEach((value, key) => {
+            try {
+              if (value === null) localStorage.removeItem(key);
+              else localStorage.setItem(key, value);
+            } catch (_) { /* Keep the original storage error visible. */ }
+          });
+          throw error;
+        }
+        showToast("تمت استعادة النسخة الاحتياطية. جارٍ تحديث التطبيق…");
+        window.setTimeout(() => window.location.reload(), 700);
+      } catch (error) {
+        showToast(error && error.message ? error.message : "تعذرت استعادة النسخة الاحتياطية.");
+      } finally {
+        fileInput.value = "";
+      }
+    });
+  }
+
   function initTheme() {
     const dark = storage.get("dark", false);
     document.body.classList.toggle("dark", dark);
@@ -1690,6 +1769,7 @@
     initAuth();
     buildPoetList();
     bindEvents();
+    bindDataBackup();
     initAmbientAudio();
     setPoints(state.points);
     $("#correct-answers").textContent = state.correctAnswers;
