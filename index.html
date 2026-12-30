@@ -4,88 +4,163 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#14532d">
-  <meta name="description" content="رفيق — مصحف تفاعلي ورفيق للحفظ والتدبر والأدب العربي.">
-  <title>رفيق | القرآن والحفظ والأدب</title>
+  <meta name="description" content="رفيق: منصة عربية لقراءة القرآن الكريم والتلاوة والتفسير ومراجعة الحفظ والتحديات وديوان الشعر العربي.">
+  <title>رَفِيق | القرآن والأدب العربي</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261230-poetry">
-  <script src="script.js?v=20261230-poetry" defer></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="poetry-data.js?v=2" defer></script>
+  <script src="script.js?v=2" defer></script>
 </head>
 <body>
-  <div class="ambient" aria-hidden="true"></div>
+  <div class="page-backdrop" aria-hidden="true"></div>
   <header class="topbar">
-    <a class="brand" href="#" aria-label="رفيق — الصفحة الرئيسية"><span class="brand-mark">۞</span><span><strong>رَفِيق</strong><small>للقرآن والأدب</small></span></a>
-    <nav class="main-nav" aria-label="التنقل الرئيسي">
-      <button class="nav-link active" data-view="reader">المصحف</button>
-      <button class="nav-link" data-view="hifz">تثبيت الحفظ</button>
-      <button class="nav-link" data-view="challenge">التحديات</button>
-      <button class="nav-link" data-view="poetry">ديوان الشعر</button>
+    <a class="brand" href="#home" aria-label="رفيق، الصفحة الرئيسية">
+      <span class="brand-symbol" aria-hidden="true">۞</span>
+      <span class="brand-copy"><strong>رَفِيق</strong><small>للقرآن والأدب العربي</small></span>
+    </a>
+    <nav class="main-nav" id="main-nav" aria-label="الأقسام الرئيسية">
+      <button class="nav-link active" type="button" data-view="reader" aria-current="page">المصحف</button>
+      <button class="nav-link" type="button" data-view="hifz">مختبر الحفظ</button>
+      <button class="nav-link" type="button" data-view="challenge">التحديات</button>
+      <button class="nav-link" type="button" data-view="poetry">ديوان الشعر</button>
     </nav>
-    <div class="top-actions"><span class="points-pill">✧ <b id="points-total">0</b><small>نقطة</small></span><button class="icon-button" id="theme-toggle" aria-label="تبديل الوضع الليلي" title="الوضع الليلي">☾</button><button class="menu-toggle" id="menu-toggle" aria-label="فتح القائمة">☰</button></div>
+    <div class="top-actions">
+      <div class="points-pill" aria-label="رصيد النقاط"><span aria-hidden="true">✧</span><strong id="points-total">0</strong><small>نقطة</small></div>
+      <button class="icon-button" id="theme-toggle" type="button" aria-label="تفعيل الوضع الليلي" title="الوضع الليلي">☾</button>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="فتح قائمة الأقسام" aria-expanded="false">☰</button>
+    </div>
   </header>
 
-  <main class="app-shell">
-    <section class="hero-row">
-      <div><p class="eyebrow">وَقُلْ رَبِّ زِدْنِي عِلْمًا</p><h1 id="view-title">مجلس التلاوة</h1><p id="view-subtitle" class="muted">اقرأ بتأنٍّ، واستمع بقلبك، وداوم على المراجعة.</p></div>
-      <button class="last-position" id="resume-reading"><span>↶</span><span><small>متابعة القراءة</small><strong id="last-position-label">لم تبدأ القراءة بعد</strong></span></button>
+  <main class="app-shell" id="home">
+    <section class="page-heading" aria-labelledby="view-title">
+      <div>
+        <p class="eyebrow">وَقُلْ رَبِّ زِدْنِي عِلْمًا</p>
+        <h1 id="view-title">المصحف الشريف</h1>
+        <p class="page-subtitle" id="view-subtitle">قراءة هادئة، وتلاوة متقنة، ومراجعة مستمرة.</p>
+      </div>
+      <button class="resume-button" id="resume-reading" type="button">
+        <span class="resume-icon" aria-hidden="true">↶</span>
+        <span><small>متابعة القراءة</small><strong id="last-position-label">لم تبدأ القراءة بعد</strong></span>
+      </button>
     </section>
 
-    <section class="view-panel active" id="view-reader">
-      <div class="reader-toolbar panel">
-        <label class="field"><span>السورة</span><select id="surah-select"><option value="">جارٍ تحميل السور...</option></select></label>
-        <label class="field search-field"><span>البحث في القرآن</span><input id="quran-search" type="search" placeholder="اكتب كلمة أو عبارة..." autocomplete="off"></label>
-        <button class="gold-button" id="search-button">بحث</button>
+    <section class="view-panel active" id="view-reader" aria-labelledby="reader-heading">
+      <h2 class="visually-hidden" id="reader-heading">قراءة القرآن الكريم</h2>
+      <div class="reader-toolbar card">
+        <label class="field"><span>السورة</span><select id="surah-select"><option value="1">جارٍ تحميل السور…</option></select></label>
+        <label class="field"><span>القارئ</span><select id="reciter-select">
+          <option value="ar.husary">محمود خليل الحصري</option>
+          <option value="ar.minshawi">محمد صديق المنشاوي</option>
+          <option value="ar.abdulbasitmurattal">عبد الباسط عبد الصمد</option>
+          <option value="ar.alafasy" selected>مشاري العفاسي</option>
+          <option value="ar.mahermuaiqly">ماهر المعيقلي</option>
+          <option value="ar.abdullahbasfar">عبد الله بصفر</option>
+        </select></label>
+        <button class="primary-button" id="play-surah" type="button">▶ تلاوة السورة</button>
+        <form class="search-form" id="quran-search-form" role="search">
+          <label class="field"><span>البحث في القرآن</span><input id="quran-search" type="search" placeholder="كلمة أو عبارة قرآنية" autocomplete="off"></label>
+          <button class="secondary-button" id="search-button" type="submit">بحث</button>
+        </form>
       </div>
-      <div id="search-results" class="search-results" hidden></div>
-      <div class="reader-layout">
-        <aside class="reader-aside panel">
-          <div class="aside-heading"><span>مجلس القراءة</span><span class="ornament">۞</span></div>
-          <label class="field"><span>القارئ</span><select id="reciter-select"><option value="ar.alafasy">مشاري العفاسي</option><option value="ar.husary">محمود خليل الحصري</option><option value="ar.minshawi">محمد صديق المنشاوي</option><option value="ar.abdulbasitmurattal">عبد الباسط عبد الصمد</option><option value="ar.mahermuaiqly">ماهر المعيقلي</option><option value="ar.abdullahbasfar">عبد الله بصفر</option></select></label>
-          <div class="reader-meta"><span>السورة الحالية</span><strong id="current-surah-name">الفاتحة</strong><span>عدد الآيات: <b id="ayah-count">7</b></span></div>
-          <button class="soft-button full" id="show-tafsir-current">التفسير الميسر للآية الحالية</button>
-          <p class="aside-note">يُحفظ موضع القراءة تلقائياً على هذا الجهاز.</p>
+      <div class="search-results card" id="search-results" hidden aria-live="polite"></div>
+      <div class="mushaf-card card">
+        <div class="mushaf-heading">
+          <span class="mushaf-ornament" aria-hidden="true">۞</span>
+          <div><h2 id="mushaf-surah-title">سُورَةُ الْفَاتِحَة</h2><p id="mushaf-surah-meta">مكية · 7 آيات</p></div>
+          <span class="mushaf-ornament" aria-hidden="true">۞</span>
+        </div>
+        <p class="basmala" id="basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+        <div class="ayah-list" id="ayah-list" aria-live="polite"><p class="loading-state">جارٍ تحميل آيات المصحف…</p></div>
+        <p class="reader-hint">اضغط على الآية لفتح التفسير الميسر.</p>
+      </div>
+    </section>
+
+    <section class="view-panel" id="view-hifz" aria-labelledby="hifz-heading" hidden>
+      <div class="section-heading"><span class="section-mark" aria-hidden="true">✧</span><div><h2 id="hifz-heading">مختبر الحفظ العلمي</h2><p>استدعاء نشط للآيات ومراجعة تساعد على تثبيت الحفظ.</p></div></div>
+      <div class="hifz-controls card">
+        <label class="field"><span>اختر السورة</span><select id="hifz-surah-select"><option value="1">الفاتحة</option></select></label>
+        <label class="field"><span>مستوى الإخفاء</span><select id="hide-level">
+          <option value="30">إخفاء 30٪ من الكلمات</option>
+          <option value="60">إخفاء 60٪ من الكلمات</option>
+          <option value="first">إظهار الكلمة الأولى فقط</option>
+        </select></label>
+        <button class="primary-button" id="start-hifz" type="button">ابدأ المراجعة</button>
+      </div>
+      <div class="hifz-content" id="hifz-content"><div class="empty-state card">اختر السورة ومستوى الإخفاء، ثم ابدأ المراجعة.</div></div>
+    </section>
+
+    <section class="view-panel" id="view-challenge" aria-labelledby="challenge-heading" hidden>
+      <div class="section-heading"><span class="section-mark" aria-hidden="true">◇</span><div><h2 id="challenge-heading">التحديات القرآنية</h2><p>اختبر استحضارك للآيات واجمع النقاط مع كل إجابة صحيحة.</p></div></div>
+      <div class="challenge-stats">
+        <article class="stat-card card"><span>رصيد النقاط</span><strong id="challenge-points">0</strong></article>
+        <article class="stat-card card"><span>الإجابات الصحيحة</span><strong id="correct-answers">0</strong></article>
+        <article class="stat-card card"><span>السلسلة المتتالية</span><strong id="challenge-streak">0</strong></article>
+      </div>
+      <div class="challenge-panel card">
+        <div class="challenge-toolbar">
+          <label class="field"><span>نطاق التحدي</span><select id="challenge-range"><option value="all">المصحف كاملاً</option><option value="juzamma">جزء عمّ</option></select></label>
+          <button class="primary-button" id="start-challenge" type="button">ابدأ التحدي</button>
+        </div>
+        <div class="challenge-content" id="challenge-content"><div class="empty-state">ابدأ التحدي لتظهر لك الآية والاختيارات.</div></div>
+      </div>
+    </section>
+
+    <section class="view-panel" id="view-poetry" aria-labelledby="poetry-heading" hidden>
+      <div class="section-heading"><span class="section-mark" aria-hidden="true">❧</span><div><h2 id="poetry-heading">ديوان الشعر العربي</h2><p>مختارات شعرية مشروحة، مع إلقاء بشري عند توفر تسجيل مرخّص.</p></div></div>
+      <div class="poetry-layout">
+        <aside class="poet-sidebar card" aria-label="قائمة الشعراء">
+          <h3>الشعراء</h3>
+          <div class="poet-list" id="poet-list">
+            <button class="poet-button active" type="button" data-poet="المتنبي">أبو الطيب المتنبي</button>
+            <button class="poet-button" type="button" data-poet="الإمام الشافعي">الإمام الشافعي</button>
+            <button class="poet-button" type="button" data-poet="عنترة بن شداد">عنترة بن شداد</button>
+            <button class="poet-button" type="button" data-poet="امرؤ القيس">امرؤ القيس</button>
+            <button class="poet-button" type="button" data-poet="أحمد شوقي">أحمد شوقي</button>
+          </div>
         </aside>
-        <div class="mushaf-wrap">
-          <div class="mushaf-heading"><span class="ornament">۞</span><div><h2 id="mushaf-surah-title">سُورَةُ الْفَاتِحَة</h2><p id="mushaf-surah-meta">مكية · 7 آيات</p></div><span class="ornament">۞</span></div>
-          <div id="basmala" class="basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
-          <div id="ayah-list" class="ayah-list" aria-live="polite"><div class="loading-state">جارٍ تهيئة المصحف...</div></div>
+        <div class="poetry-main">
+          <div class="poem-picker card">
+            <label class="field"><span>الشاعر المختار</span><strong id="selected-poet-name">أبو الطيب المتنبي</strong></label>
+            <div class="poem-buttons" id="poem-buttons" aria-label="قصائد الشاعر"></div>
+          </div>
+          <section class="poem-audio-card card" aria-labelledby="poem-audio-heading">
+            <div><h3 id="poem-audio-heading">الإلقاء البشري</h3><p id="poem-audio-performer">لا يوجد تسجيل محدد لهذه القصيدة بعد.</p></div>
+            <audio id="poem-audio" controls preload="none">
+              <source id="poem-audio-source" src="" type="audio/mpeg">
+              متصفحك لا يدعم تشغيل الصوت.
+            </audio>
+            <p class="audio-disclaimer" id="poem-audio-status">سيظهر المشغل عند توفر ملف MP3 موثوق ومصرّح باستخدامه.</p>
+          </section>
+          <div class="poem-content" id="poem-content"><div class="empty-state card">اختر شاعراً لعرض قصائده.</div></div>
         </div>
       </div>
-      <div class="audio-player panel" id="audio-player">
-        <div class="audio-track"><strong id="audio-title">اختر آية للاستماع</strong><small id="audio-reciter-name">مشاري العفاسي</small></div>
-        <div class="audio-controls"><button id="audio-prev" aria-label="الآية السابقة">⏮</button><button id="audio-play" class="play-button" aria-label="تشغيل">▶</button><button id="audio-next" aria-label="الآية التالية">⏭</button></div>
-        <div class="audio-options"><label><input type="checkbox" id="repeat-surah"> تكرار السورة</label><label>السرعة <select id="audio-speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label></div>
-        <audio id="audio-element" preload="none"></audio>
-      </div>
-    </section>
-
-    <section class="view-panel" id="view-hifz">
-      <div class="section-intro"><span class="section-icon">✧</span><div><h2>مختبر تثبيت الحفظ</h2><p>استدعِ الآيات من ذاكرتك، ثم قيّم إتقانك بصدق.</p></div></div>
-      <div class="panel hifz-controls"><label class="field"><span>السورة</span><select id="hifz-surah-select"></select></label><label class="field"><span>مستوى الإخفاء</span><select id="hide-level"><option value="30">إخفاء 30٪ من الكلمات</option><option value="60">إخفاء 60٪ من الكلمات</option><option value="first">إظهار الكلمة الأولى فقط</option></select></label><button class="gold-button" id="start-hifz">ابدأ المراجعة</button></div>
-      <div id="hifz-content" class="hifz-content"><div class="empty-state">اختر سورة ومستوى الإخفاء ثم ابدأ المراجعة.</div></div>
-    </section>
-
-    <section class="view-panel" id="view-challenge">
-      <div class="section-intro"><span class="section-icon">♧</span><div><h2>التحديات القرآنية</h2><p>اختبر استحضارك للآيات، واجمع النقاط مع كل إجابة صحيحة.</p></div></div>
-      <div class="challenge-stats"><div class="stat-card"><small>رصيد النقاط</small><strong id="challenge-points">0</strong></div><div class="stat-card"><small>السلسلة الحالية</small><strong id="challenge-streak">0</strong></div><div class="stat-card"><small>أفضل سلسلة</small><strong id="best-streak">0</strong></div></div>
-      <div class="panel challenge-panel"><label class="field"><span>نطاق التحدي</span><select id="challenge-range"><option value="all">المصحف كاملاً</option><option value="juzamma">جزء عمّ</option></select></label><button class="gold-button" id="start-challenge">ابدأ التحدي</button><div id="challenge-content" class="challenge-content"><div class="empty-state">عشر فرص لتختبر حفظك. كل إجابة صحيحة تمنحك 10 نقاط.</div></div></div>
-    </section>
-
-    <section class="view-panel" id="view-poetry">
-      <div class="section-intro"><span class="section-icon">❧</span><div><h2>ديوان الشعر العربي</h2><p>مختارات من عيون الشعر العربي، مع شرح موجز وإلقاء صوتي.</p></div></div>
-      <div class="poetry-filters" id="poet-filters"><button class="filter-chip active" data-poet="all">كل الشعراء</button><button class="filter-chip" data-poet="المتنبي">المتنبي</button><button class="filter-chip" data-poet="الإمام الشافعي">الإمام الشافعي</button><button class="filter-chip" data-poet="عنترة بن شداد">عنترة</button><button class="filter-chip" data-poet="امرؤ القيس">امرؤ القيس</button></div>
-      <div id="poetry-list" class="poetry-list"></div>
     </section>
   </main>
 
-  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <div class="audio-dock card" id="audio-player">
+    <div class="audio-now-playing"><strong id="audio-title">اختر سورة للاستماع</strong><small id="audio-reciter-name">مشاري العفاسي</small></div>
+    <div class="audio-controls">
+      <button class="audio-control" id="audio-prev" type="button" aria-label="الآية السابقة">⏮</button>
+      <button class="audio-play" id="audio-play" type="button" aria-label="تشغيل أو إيقاف">▶</button>
+      <button class="audio-control" id="audio-next" type="button" aria-label="الآية التالية">⏭</button>
+    </div>
+    <div class="audio-settings">
+      <label><input type="checkbox" id="repeat-surah"> تكرار السورة</label>
+      <label>السرعة <select id="audio-speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label>
+    </div>
+    <audio id="audio-element" preload="none"></audio>
+  </div>
+
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
   <aside class="tafsir-drawer" id="tafsir-drawer" aria-hidden="true" aria-labelledby="tafsir-title">
-    <div class="drawer-header"><div><p class="eyebrow">تدبّر وفهم</p><h2 id="tafsir-title">التفسير الميسر</h2></div><button class="icon-button" id="close-drawer" aria-label="إغلاق التفسير">×</button></div>
-    <p class="drawer-ayah" id="tafsir-ayah"></p><div id="tafsir-text" class="tafsir-text">اختر آية لعرض تفسيرها.</div>
-    <p class="source-note">المصدر: التفسير الميسر — إعداد نخبة من العلماء بإشراف مجمع الملك فهد لطباعة المصحف الشريف. تُجلب البيانات عبر خدمة AlQuran Cloud عند توفر الإصدار.</p>
+    <div class="drawer-header"><div><p class="eyebrow">تدبّر وفهم</p><h2 id="tafsir-title">التفسير الميسر</h2></div><button class="icon-button" id="close-drawer" type="button" aria-label="إغلاق التفسير">×</button></div>
+    <p class="drawer-ayah" id="tafsir-ayah"></p>
+    <div class="tafsir-text" id="tafsir-text">اختر آية لعرض تفسيرها.</div>
+    <p class="source-note">المصدر: التفسير الميسر — بإشراف مجمع الملك فهد لطباعة المصحف الشريف.</p>
   </aside>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <footer class="site-footer"><span>رَفِيق</span><span>اللهم اجعل القرآن ربيع قلوبنا ونور صدورنا</span></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <footer class="site-footer"><strong>رَفِيق</strong><span>اللهم اجعل القرآن ربيع قلوبنا ونور صدورنا.</span></footer>
 </body>
 </html>
