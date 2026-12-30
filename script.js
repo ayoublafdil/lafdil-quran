@@ -371,11 +371,18 @@
       const questionIndex = Math.floor(Math.random() * (data.ayahs.length - 1));
       const question = data.ayahs[questionIndex];
       const correct = data.ayahs[questionIndex + 1].text;
-      const distractors = data.ayahs.filter((ayah, index) =>
-        Math.abs(index - questionIndex - 1) > 1
-      ).map((ayah) => ayah.text);
-      distractors.sort(() => Math.random() - 0.5);
-      const options = [correct, ...distractors.slice(0, 3)].sort(() => Math.random() - 0.5);
+      const distractorNumbers = new Set();
+      while (distractorNumbers.size < 3) {
+        distractorNumbers.add(1 + Math.floor(Math.random() * 6236));
+      }
+      const distractorData = await Promise.all(
+        Array.from(distractorNumbers, (globalNumber) =>
+          getJSON(API + "/ayah/" + globalNumber + "/quran-uthmani")
+        )
+      );
+      const options = [correct, ...distractorData.map((ayah) => ayah.text)]
+        .filter((text, index, all) => all.indexOf(text) === index)
+        .sort(() => Math.random() - 0.5);
       state.challenge = { correct, score: 0, locked: false };
       renderChallenge(data.name, question, options);
     } catch (error) {
@@ -538,7 +545,6 @@
 
     $("#surah-select").addEventListener("change", (event) => loadSurah(Number(event.target.value), 1));
     $("#quran-search-form").addEventListener("submit", searchQuran);
-    $("#search-button").addEventListener("click", searchQuran);
 
     $("#resume-reading").addEventListener("click", () => {
       const saved = storage.get("position", null);
