@@ -1,4 +1,4 @@
-const C='hifz-v12';
+const C='hifz-v13';
 const F=[
   './',
   'index.html',
@@ -15,6 +15,7 @@ const F=[
   'icon-512.png'
 ];
 const MUSHAF_HOST='cdn.quran.ws';
+const QURAN_API_HOST='api.alquran.cloud';
 const MUSHAF_PATH='/svg/pages/v2.0.0/hafs-kfqc-1441/';
 
 self.addEventListener('install',event=>{
@@ -47,6 +48,26 @@ self.addEventListener('fetch',event=>{
         return new Response('هذه الصفحة غير متاحة دون اتصال. افتحها مرة واحدة أثناء الاتصال بالإنترنت.',{
           status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}
         });
+      }
+    })());
+    return;
+  }
+
+  if(url.hostname===QURAN_API_HOST && url.pathname.startsWith('/v1/')){
+    event.respondWith((async()=>{
+      const cache=await caches.open(C);
+      try{
+        const response=await fetch(request);
+        if(response.ok) await cache.put(request,response.clone());
+        return response;
+      }catch(error){
+        const cached=await cache.match(request);
+        if(cached) return cached;
+        return new Response(JSON.stringify({
+          code:503,
+          status:'OFFLINE',
+          message:'هذه البيانات لم تُحمّل من قبل. اتصل بالإنترنت مرة واحدة لتحميلها.'
+        }),{status:503,headers:{'Content-Type':'application/json; charset=utf-8'}});
       }
     })());
     return;
