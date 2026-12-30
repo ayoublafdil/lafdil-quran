@@ -578,10 +578,17 @@
       state.surahs = await getJSON(API + "/surah");
       ["#surah-select", "#hifz-surah-select"].forEach((selector) => {
         const select = $(selector);
-        select.replaceChildren();
+        const previousValue = select.value;
+        const previousNumber = Number(previousValue);
+        const canRestore = Number.isInteger(previousNumber) &&
+          state.surahs.some((surah) => surah.number === previousNumber);
+        const options = document.createDocumentFragment();
         state.surahs.forEach((surah) => {
-          select.add(new Option(String(surah.number).padStart(3, "0") + " — " + surah.name, surah.number));
+          options.append(new Option(String(surah.number).padStart(3, "0") + " — " + surah.name, surah.number));
         });
+        select.replaceChildren(options);
+        select.value = canRestore ? String(previousNumber) : "1";
+        select.disabled = false;
       });
       const saved = storage.get("position", null);
       await loadSurah(saved?.surah || 1, saved?.ayah || 1);
