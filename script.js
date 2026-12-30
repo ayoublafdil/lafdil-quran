@@ -651,6 +651,8 @@
   }
 
   function bindEvents() {
+    const replaySplash = $("#replay-splash");
+    if (replaySplash) replaySplash.addEventListener("click", showSplash);
     // Delegate navigation clicks so links keep working after menu/layout changes.
     document.addEventListener("click", (event) => {
       const button = event.target.closest(".nav-link[data-view]");
