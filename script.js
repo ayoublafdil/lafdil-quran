@@ -18,12 +18,15 @@
   };
 
   const reciters = {
+    "ar.alafasy": "مشاري العفاسي",
     "ar.husary": "محمود خليل الحصري",
     "ar.minshawi": "محمد صديق المنشاوي",
-    "ar.abdulbasitmurattal": "عبد الباسط عبد الصمد",
-    "ar.alafasy": "مشاري العفاسي",
-    "ar.mahermuaiqly": "ماهر المعيقلي",
-    "ar.abdullahbasfar": "عبد الله بصفر"
+    "ar.abdulbasit": "عبد الباسط عبد الصمد",
+    "ar.sudais": "عبد الرحمن السديس",
+    "ar.shuraim": "سعود الشريم",
+    "ar.ajamy": "أحمد العجمي",
+    "ar.muhammadayoub": "محمد أيوب",
+    "ar.hudhaify": "علي الحذيفي"
   };
 
   const state = {
@@ -241,7 +244,8 @@
   }
 
   function audioURL(ayah, edition) {
-    return "https://cdn.islamic.network/quran/audio/128/" +
+    const bitrate = ["ar.abdulbasit", "ar.sudais"].includes(edition) ? 192 : 128;
+    return "https://cdn.islamic.network/quran/audio/" + bitrate + "/" +
       encodeURIComponent(edition) + "/" + ayah.number + ".mp3";
   }
 
@@ -253,7 +257,10 @@
     const url = audioURL(ayah, edition);
     if (state.audioUrl !== url) {
       state.audioUrl = url;
+      audio.pause();
       audio.src = url;
+      audio.preload = "auto";
+      audio.load();
     }
     audio.playbackRate = Number($("#audio-speed").value);
     $("#audio-title").textContent = state.surah.name + " · الآية " + ayah.numberInSurah;
@@ -507,18 +514,23 @@
 
     const audio = $("#poem-audio");
     const sourceNode = $("#poem-audio-source");
+    const libraryLink = $("#poetry-audio-library");
     if (poem.audio) {
+      audio.hidden = false;
+      libraryLink.hidden = true;
       sourceNode.src = poem.audio;
       audio.load();
-      $("#poem-audio-performer").textContent = poem.performer || "اسم المؤدي غير موثق.";
-      $("#poem-audio-status").textContent = "تأكد من مصدر التسجيل وحقوق استخدامه قبل النشر.";
+      $("#poem-audio-performer").textContent = poem.performer || "تسجيل متاح لهذه القصيدة.";
+      $("#poem-audio-status").textContent = "إذا لم يبدأ التشغيل، تحقق من اتصال الإنترنت.";
     } else {
       audio.pause();
+      audio.hidden = true;
       sourceNode.removeAttribute("src");
       audio.removeAttribute("src");
       audio.load();
-      $("#poem-audio-performer").textContent = "لا يوجد تسجيل بشري موثّق لهذه القصيدة حالياً.";
-      $("#poem-audio-status").textContent = "لن نضع رابطاً صوتياً تخمينياً أو ننسب تسجيلاً إلى مؤدٍ دون تحقق.";
+      libraryLink.hidden = false;
+      $("#poem-audio-performer").textContent = "لا يتوفر لهذه القصيدة ملف مباشر موثّق داخل التطبيق.";
+      $("#poem-audio-status").textContent = "يمكنك فتح مكتبة القصائد المسموعة الرسمية والاستماع إلى التسجيلات المتاحة.";
     }
   }
 
@@ -592,13 +604,19 @@
     });
     $("#audio-element").addEventListener("play", () => { $("#audio-play").textContent = "Ⅱ"; });
     $("#audio-element").addEventListener("pause", () => { $("#audio-play").textContent = "▶"; });
+    $("#audio-element").addEventListener("error", () => {
+      if ($("#audio-element").currentSrc) {
+        showToast("تعذر تحميل ملف التلاوة. جرّب قارئاً آخر أو تحقق من الإنترنت.");
+      }
+    });
 
     $("#start-hifz").addEventListener("click", startHifz);
     $("#start-challenge").addEventListener("click", startChallenge);
 
-    $$(".poet-button").forEach((button) =>
-      button.addEventListener("click", () => renderPoet(button.dataset.poet))
-    );
+    $("#poet-list").addEventListener("click", (event) => {
+      const button = event.target.closest(".poet-button");
+      if (button) renderPoet(button.dataset.poet);
+    });
 
     $("#close-drawer").addEventListener("click", closeTafsir);
     $("#drawer-backdrop").addEventListener("click", closeTafsir);
@@ -608,7 +626,22 @@
     initTheme();
   }
 
+  function buildPoetList() {
+    const list = $("#poet-list");
+    const names = [...new Set(poems.map((poem) => poem.poet))];
+    list.replaceChildren();
+    names.forEach((name, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "poet-button" + (index === 0 ? " active" : "");
+      button.dataset.poet = name;
+      button.textContent = name;
+      list.append(button);
+    });
+  }
+
   async function init() {
+    buildPoetList();
     bindEvents();
     setPoints(state.points);
     $("#correct-answers").textContent = state.correctAnswers;
