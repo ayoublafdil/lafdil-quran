@@ -1,27 +1,15 @@
 (() => {
   "use strict";
-  const DATA_ROOT = "https://raw.githubusercontent.com/zonetecde/mushaf-layout/refs/heads/v2/mushaf/QPC2/page-";
   const SVG_ROOT = "https://cdn.quran.ws/svg/pages/v2.0.0/hafs-kfqc-1441/";
   const API_ROOT = "https://api.alquran.cloud/v1";
   const $ = (id) => document.getElementById(id);
   const view = $("mushaf-pages-view");
   if (!view) return;
   let page = Math.max(1, Math.min(604, Number(localStorage.getItem("athar:mushaf-page")) || 1));
-  let pageCache = new Map();
   let surahNameCache = new Map();
   let touchStart = null;
   const pageName = (n) => String(n).padStart(3, "0");
   const savedBookmark = () => Number(localStorage.getItem("athar:mushaf-bookmark")) || 0;
-
-  async function getPage(n) {
-    if (pageCache.has(n)) return pageCache.get(n);
-    const response = await fetch(DATA_ROOT + pageName(n) + ".json");
-    if (!response.ok) throw new Error("تعذر جلب الصفحة " + n);
-    const data = await response.json();
-    if (data.page !== n || !Array.isArray(data.lines)) throw new Error("بيانات الصفحة غير مكتملة");
-    pageCache.set(n, data);
-    return data;
-  }
 
   async function getSurahName(n) {
     if (!n) return "المصحف الشريف";
@@ -45,35 +33,27 @@
     } catch (_) { return "—"; }
   }
 
-  function renderLines(data, svgText) {
+  function renderPage(svgText, pageNumber) {
     const root = $("mushaf-page-lines");
     root.replaceChildren();
-    const title = data.lines.find((line) => line.type === "surah-header")?.text;
-    $("mushaf-pages-surah").textContent = title || "مصحف المدينة";
-    if (svgText) {
-      const parsed = new DOMParser().parseFromString(svgText, "image/svg+xml");
-      const svg = parsed.documentElement;
-      if (svg && svg.nodeName.toLowerCase() === "svg" && !parsed.querySelector("parsererror")) {
-        svg.querySelectorAll("script,foreignObject").forEach((node) => node.remove());
-        svg.querySelectorAll("*").forEach((node) => {
-          [...node.attributes].forEach((attr) => {
-            if (/^on/i.test(attr.name)) node.removeAttribute(attr.name);
-          });
-        });
-        const imported = document.importNode(svg, true);
-        imported.setAttribute("role", "img");
-        imported.setAttribute("aria-label", "صفحة " + data.page + " من مصحف المدينة");
-        imported.classList.add("mushaf-vector-page");
-        root.append(imported);
-        return;
-      }
+    const parsed = new DOMParser().parseFromString(svgText, "image/svg+xml");
+    const svg = parsed.documentElement;
+    if (!svg || svg.nodeName.toLowerCase() !== "svg" || parsed.querySelector("parsererror")) {
+      throw new Error("ملف صفحة المصحف غير صالح");
     }
-    data.lines.forEach((line) => {
-      const node = document.createElement("div");
-      node.className = "mushaf-page-line type-" + (line.type || "text");
-      node.textContent = line.type === "basmala" ? "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ" : (line.text || "");
-      root.append(node);
+    svg.querySelectorAll("script,foreignObject").forEach((node) => node.remove());
+    svg.querySelectorAll("*").forEach((node) => {
+      [...node.attributes].forEach((attr) => {
+        if (/^on/i.test(attr.name)) node.removeAttribute(attr.name);
+      });
     });
+    const imported = document.importNode(svg, true);
+    imported.setAttribute("role", "img");
+    imported.setAttribute("aria-label", "صفحة " + pageNumber + " من مصحف المدينة");
+    imported.classList.add("mushaf-vector-page");
+    root.append(imported);
+    const firstAyah = imported.querySelector(".ayahPolygon");
+    return Number(firstAyah?.getAttribute("surah")) || 1;
   }
   async function showPage(n) {
     const requestedPage = Math.max(1, Math.min(604, Number(n) || 1));
@@ -86,20 +66,18 @@
     $("mushaf-pages-bookmark").textContent = savedBookmark() === page ? "★" : "☆";
     localStorage.setItem("athar:mushaf-page", String(page));
     try {
-      const data = await getPage(requestedPage);
-      const firstTextLine = data.lines.find((line) => line.type === "text" && line.verseRange);
-      const surahNumber = Number(firstTextLine?.verseRange?.split(":")[0]) || 1;
-      const [juz, artwork, surahName] = await Promise.all([
+      const [juz, artwork] = await Promise.all([
         getJuz(requestedPage),
         fetch(SVG_ROOT + pageName(requestedPage) + ".svg").then((response) => {
           if (!response.ok) throw new Error("تعذر تحميل رسم الصفحة");
           return response.text();
-        }).catch(() => ""),
-        getSurahName(surahNumber)
+        })
       ]);
       if (requestedPage !== page) return;
-      renderLines(data, artwork);
-      if (!data.lines.some((line) => line.type === "surah-header")) $("mushaf-pages-surah").textContent = surahName;
+      const surahNumber = renderPage(artwork, requestedPage);
+      const surahName = await getSurahName(surahNumber);
+      if (requestedPage !== page) return;
+      $("mushaf-pages-surah").textContent = surahName;
       $("mushaf-pages-meta").textContent = "صفحة " + requestedPage.toLocaleString("ar") + " · الجزء " + (typeof juz === "number" ? juz.toLocaleString("ar") : juz);
     } catch (error) {
       $("mushaf-page-lines").innerHTML = '<p class="mushaf-pages-error">تعذر تحميل الصفحة. تحقق من الاتصال ثم أعد المحاولة.</p>';
