@@ -322,6 +322,9 @@
       target.classList.add("khatma-ayah-highlight");
       target.scrollIntoView({ behavior: "smooth", block: "center" });
     }
+    if (first.page && window.openMushafPage) {
+      window.openMushafPage(first.page, { surah: first.surahNumber, ayah: first.numberInSurah });
+    }
   }
 
   function completeKhatmaWird() {
@@ -531,6 +534,10 @@
           if (ayah) {
             ayah.classList.add("search-hit");
             ayah.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+          const selectedAyah = state.ayahs[match.ayahNumber - 1];
+          if (selectedAyah?.page && window.openMushafPage) {
+            window.openMushafPage(selectedAyah.page, { surah: match.surahNumber, ayah: match.ayahNumber });
           }
         }
       });
