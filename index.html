@@ -17,7 +17,7 @@
   </style>
   <link rel="stylesheet" href="style.css?v=29">
   <script src="poetry-data.js?v=30" defer></script>
-  <script src="script.js?v=39" defer></script>
+  <script src="script.js?v=40" defer></script>
   <script src="mushaf-pages.js?v=7" defer></script>
 </head>
 <body class="auth-locked" data-view="reader">
@@ -61,6 +61,9 @@
           <button class="account-menu-item" id="replay-splash" type="button">شاشة البداية</button>
           <button class="account-menu-item" id="theme-toggle" type="button" aria-label="تفعيل الوضع الليلي">الوضع الليلي</button>
           <button class="account-menu-item" id="ambient-open" type="button" aria-expanded="false" aria-controls="ambient-popover">الموسيقى والأصوات</button>
+          <button class="account-menu-item" id="export-data" type="button">تصدير نسخة احتياطية</button>
+          <button class="account-menu-item" id="import-data" type="button">استعادة نسخة احتياطية</button>
+          <input id="import-data-file" type="file" accept="application/json,.json" hidden>
           <button class="account-menu-item danger" id="auth-logout" type="button">خروج</button>
         </div>
       </div>
