@@ -376,7 +376,7 @@
       .replace(/[۞۩۝]/g, "");
   }
   function normalizeQuranSearch(value) {
-    return String(value || "").split(/[\s،؛؟!.,:()[\]{}«»]+/u)
+    return String(value || "").split(/[\s،؛؟!.,:()[\]{}«»۞۩۝]+/u)
       .map(normalizeQuranToken).filter(Boolean).join(" ").trim();
   }
   function normalizedSearchMap(value) {
