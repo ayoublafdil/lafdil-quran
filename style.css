@@ -277,3 +277,31 @@ body.dark .splash-replay{color:var(--green);background:#26382b}
 @media(prefers-reduced-motion:reduce){
   .splash-fragments{display:none!important}
 }
+
+
+/* مشغل أصوات الطبيعة */
+.ambient-panel{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 20px;padding:12px 16px;background:rgba(255,254,250,.94);border-color:var(--gold-soft)}
+.ambient-intro{display:flex;align-items:center;gap:9px;margin-left:auto}
+.ambient-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#e9f0e7;color:var(--green);font-size:20px}
+.ambient-intro strong,.ambient-intro small{display:block;line-height:1.35}
+.ambient-intro strong{font-size:13px;color:var(--green)}
+.ambient-intro small,.ambient-credit{font-size:10px;color:var(--muted)}
+.ambient-choice,.ambient-volume{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}
+.ambient-choice select{min-width:115px;padding:6px 9px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:12px}
+.ambient-toggle{border:0;border-radius:10px;padding:7px 13px;background:var(--green);color:white;font-size:12px;font-weight:800}
+.ambient-volume input{width:105px;accent-color:var(--green);direction:ltr}
+.ambient-volume output{min-width:32px;color:var(--green);font-size:11px;font-variant-numeric:tabular-nums}
+.ambient-credit{width:100%;text-align:left}
+.ambient-credit a{color:var(--green);text-decoration:underline;text-underline-offset:2px}
+#ambient-audio{display:none}
+body.dark .ambient-panel{background:var(--surface)}
+body.dark .ambient-icon{background:#26382b;color:#d9c18e}
+@media(max-width:600px){
+  .ambient-panel{gap:10px;padding:11px}
+  .ambient-intro{width:100%;margin:0}
+  .ambient-choice{flex:1}
+  .ambient-choice select{flex:1;min-width:0}
+  .ambient-volume{flex:1}
+  .ambient-volume input{width:min(100%,100px)}
+  .ambient-credit{text-align:right}
+}
