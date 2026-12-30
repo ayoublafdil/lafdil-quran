@@ -205,3 +205,47 @@ small,.eyebrow,.source-note,.field>span,.audio-now-playing small,.audio-settings
 .poem-audio-heading p{font-size:14px}
 /* إخفاء مشغل تلاوة القرآن خارج صفحة المصحف */
 .audio-dock[hidden]{display:none!important}
+
+
+/* شاشة البداية المتحركة لهوية أثَر */
+.splash-screen{
+  position:fixed;inset:0;z-index:1000;min-height:100vh;min-height:100dvh;
+  display:grid;place-items:center;overflow:hidden;
+  color:#fff;background:
+    radial-gradient(ellipse at 50% 42%,rgba(42,111,87,.38),transparent 48%),
+    linear-gradient(145deg,#061f1b 0%,#0c3c32 56%,#071f1c 100%);
+  opacity:1;transform:translateY(0);
+  transition:opacity .62s cubic-bezier(.65,0,.35,1),transform .62s cubic-bezier(.65,0,.35,1);
+}
+.splash-screen:before,.splash-screen:after{
+  content:"";position:absolute;width:310px;height:310px;border:1px solid rgba(220,190,122,.13);
+  transform:rotate(45deg);pointer-events:none
+}
+.splash-screen:before{top:-190px;right:-145px}
+.splash-screen:after{bottom:-205px;left:-145px}
+.splash-glow{position:absolute;width:min(75vw,380px);aspect-ratio:1;border-radius:50%;
+  background:rgba(202,170,102,.07);filter:blur(45px);pointer-events:none}
+.splash-content{position:relative;z-index:1;width:min(90%,360px);text-align:center;
+  opacity:0;transform:scale(.92);animation:splash-arrive .85s cubic-bezier(.22,1,.36,1) .08s forwards}
+.splash-emblem{width:112px;height:112px;margin:0 auto 27px;display:grid;place-items:center;
+  border:1px solid rgba(231,202,143,.72);border-radius:31px;
+  background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.015));
+  box-shadow:0 0 42px rgba(214,182,108,.13);transform:rotate(45deg);position:relative;overflow:hidden}
+.splash-emblem:after{content:"";position:absolute;top:-65%;left:-110%;width:58%;height:230%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.36),transparent);
+  transform:rotate(25deg);animation:splash-shine 2.5s ease-in-out .5s infinite}
+.splash-emblem span{transform:rotate(-45deg);font-family:var(--ui);font-size:34px;font-weight:800;color:#efdba9}
+.splash-content h1{margin:0 0 7px;color:#efdba9;font-family:var(--ui);font-size:clamp(28px,7vw,35px);font-weight:800;letter-spacing:2px}
+.splash-content p{margin:0;color:rgba(255,255,255,.82);font-size:14px}
+.splash-content small{display:block;margin-top:38px;color:rgba(255,255,255,.52);font-size:12px;letter-spacing:1px}
+.splash-screen.is-leaving{opacity:0;transform:translateY(-17px);pointer-events:none}
+.splash-replay{padding:7px 10px;border:1px solid var(--gold-soft);border-radius:9px;background:transparent;color:var(--green);font-size:12px;font-weight:700;white-space:nowrap}
+.splash-replay:hover{background:#f4f0e6}
+body.dark .splash-replay{color:var(--green);background:#26382b}
+@keyframes splash-arrive{to{opacity:1;transform:scale(1)}}
+@keyframes splash-shine{0%,24%{left:-110%}66%,100%{left:165%}}
+@media(max-width:600px){.splash-replay{font-size:11px;padding:6px 8px}.top-actions{gap:5px}}
+@media(prefers-reduced-motion:reduce){
+  .splash-screen,.splash-content,.splash-emblem:after{animation:none!important;transition:none!important}
+  .splash-content{opacity:1;transform:none}
+}
