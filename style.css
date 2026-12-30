@@ -516,3 +516,43 @@ body.dark .account-menu{background:var(--surface);border-color:var(--gold-soft)}
 body.dark .account-menu-item{color:var(--text)}
 body.dark .account-menu-item:hover,body.dark #theme-toggle:hover,body.dark #ambient-open:hover{background:rgba(255,255,255,.07)}
 body.dark .account-menu-user strong{color:var(--green)}
+
+
+/* بطاقة ختمتي */
+.khatma-card{
+  margin:0 0 16px;padding:18px 20px;
+  border-color:var(--gold-soft);
+  background:linear-gradient(135deg,var(--surface) 0%,var(--surface-soft) 100%);
+}
+.khatma-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.khatma-heading h3{margin:0;color:var(--green);font-size:21px;font-weight:800}
+.khatma-eyebrow{margin:0 0 3px;color:var(--muted);font-size:11px}
+.khatma-mark{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--gold-soft);border-radius:13px;color:var(--gold);font-size:24px}
+.khatma-progress-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;color:var(--muted);font-size:12px}
+.khatma-progress-row strong{color:var(--green);font-size:14px;font-variant-numeric:tabular-nums}
+.khatma-progress-track{height:9px;overflow:hidden;border-radius:20px;background:var(--line)}
+.khatma-progress-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--green),var(--gold));transition:width .35s ease}
+.khatma-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:14px}
+.khatma-stats>div{display:grid;gap:3px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.khatma-stats small{color:var(--muted);font-size:10px}
+.khatma-stats strong{color:var(--green);font-size:17px}
+.khatma-wird{margin:13px 0;color:var(--ink);font-size:13px;line-height:1.9}
+.khatma-setup,.khatma-actions{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.khatma-setup .field{flex:1;min-width:145px}
+.khatma-setup .primary-button,.khatma-actions button{min-height:42px}
+.khatma-custom-field[hidden],.khatma-setup[hidden],.khatma-actions[hidden],.khatma-stats[hidden]{display:none!important}
+.khatma-actions button{flex:1}
+.khatma-actions button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+body.dark .khatma-card{background:linear-gradient(135deg,var(--surface),var(--surface-soft))}
+body.dark .khatma-stats>div{background:#17251b}
+@media(max-width:600px){
+  .khatma-card{padding:15px 13px}
+  .khatma-heading h3{font-size:19px}
+  .khatma-stats{gap:6px}
+  .khatma-stats>div{padding:8px 7px}
+  .khatma-stats strong{font-size:15px}
+  .khatma-setup{align-items:stretch}
+  .khatma-setup .primary-button{width:100%}
+  .khatma-actions{gap:7px}
+  .khatma-actions button{padding:10px 9px;font-size:12px}
+}
