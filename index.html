@@ -50,16 +50,19 @@
   </div>
   <div class="page-backdrop" aria-hidden="true"></div>
   <header class="topbar">
-    <a class="brand" href="#home" aria-label="أثر، الصفحة الرئيسية">
-      <span class="brand-symbol" aria-hidden="true">أ</span>
-      <span class="brand-copy"><strong>أثَر</strong><small>قرآن • شعر • معرفة</small></span>
-    </a>
+    <a class="brand" href="#home" aria-label="أثر، الصفحة الرئيسية"><strong>أثَر</strong></a>
     <div class="top-actions">
-      <div class="auth-user" id="auth-user"><span class="auth-avatar" id="auth-avatar">ز</span><span class="auth-user-copy"><strong id="auth-user-name">زائر</strong><small>جلسة محلية</small></span></div>
-      <button class="auth-logout" id="auth-logout" type="button" title="تسجيل الخروج">خروج</button>
-      <button class="splash-replay" id="replay-splash" type="button">شاشة البداية</button>
       <div class="points-pill" aria-label="رصيد النقاط"><span aria-hidden="true">✧</span><strong id="points-total">0</strong><small>نقطة</small></div>
-      <button class="icon-button" id="theme-toggle" type="button" aria-label="تفعيل الوضع الليلي" title="الوضع الليلي">☾</button>
+      <div class="account-menu-wrap">
+        <button class="account-menu-toggle" id="account-menu-toggle" type="button" aria-expanded="false" aria-controls="account-menu" aria-label="قائمة الحساب"><span class="auth-avatar" id="auth-avatar">م</span></button>
+        <div class="account-menu card" id="account-menu" hidden>
+          <div class="account-menu-user"><strong id="auth-user-name">زائر</strong><small>الحساب الحالي</small></div>
+          <button class="account-menu-item" id="replay-splash" type="button">شاشة البداية</button>
+          <button class="account-menu-item" id="theme-toggle" type="button" aria-label="تفعيل الوضع الليلي">الوضع الليلي</button>
+          <button class="account-menu-item" id="ambient-open" type="button" aria-expanded="false" aria-controls="ambient-popover">الموسيقى والأصوات</button>
+          <button class="account-menu-item danger" id="auth-logout" type="button">خروج</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -76,7 +79,7 @@
     </section>
 
     <audio id="ambient-audio" preload="none" loop></audio>
-    <button class="ambient-fab" id="ambient-open" type="button" aria-expanded="false" aria-controls="ambient-popover" aria-label="فتح أصوات الطبيعة">♫</button>
+    
     <section class="ambient-popover card" id="ambient-popover" aria-label="أصوات الطبيعة الهادئة" hidden>
       <div class="ambient-popover-head"><div class="ambient-intro"><span class="ambient-icon" aria-hidden="true">♫</span><div><strong>أجواء هادئة</strong><small>اختر صوتاً يرافقك</small></div></div><button class="ambient-close" id="ambient-close" type="button" aria-label="إغلاق النافذة">×</button></div>
       <label class="ambient-choice"><span>الصوت</span><select id="ambient-select">
