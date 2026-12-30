@@ -828,7 +828,7 @@
 
 
   const ambientSources = {
-    rain: "https://upload.wikimedia.org/wikipedia/commons/1/15/Sound_of_light_rainfall.ogg",
+    rain: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Falling_Rain_SFX_1_2016-11-19.oga",
     birds: "https://upload.wikimedia.org/wikipedia/commons/4/42/Bird_singing.ogg"
   };
 
@@ -842,14 +842,71 @@
     const popover = $("#ambient-popover");
     const openButton = $("#ambient-open");
     const closeButton = $("#ambient-close");
+    let wasDragged = false;
+    const placePopover = () => {
+      if (!popover || !openButton) return;
+      const rect = openButton.getBoundingClientRect();
+      const width = Math.min(310, window.innerWidth - 28);
+      const left = Math.max(14, Math.min(window.innerWidth - width - 14, rect.left));
+      const estimatedHeight = popover.offsetHeight || 230;
+      const top = rect.top > estimatedHeight + 18 ? rect.top - estimatedHeight - 12 : Math.min(window.innerHeight - estimatedHeight - 12, rect.bottom + 12);
+      popover.style.left = left + "px";
+      popover.style.top = Math.max(12, top) + "px";
+      popover.style.bottom = "auto";
+    };
     const setPopover = (open) => {
       if (!popover || !openButton) return;
       popover.hidden = !open;
+      if (open) requestAnimationFrame(placePopover);
       openButton.setAttribute("aria-expanded", String(open));
       openButton.setAttribute("aria-label", open ? "إغلاق أصوات الطبيعة" : "فتح أصوات الطبيعة");
       openButton.classList.toggle("active", open);
     };
-    if (openButton) openButton.addEventListener("click", () => setPopover(popover.hidden));
+    if (openButton) {
+      let pointerStart = null;
+      openButton.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0) return;
+        const rect = openButton.getBoundingClientRect();
+        pointerStart = { x: event.clientX, y: event.clientY, left: rect.left, top: rect.top, moved: false };
+        openButton.setPointerCapture(event.pointerId);
+      });
+      openButton.addEventListener("pointermove", (event) => {
+        if (!pointerStart) return;
+        const dx = event.clientX - pointerStart.x;
+        const dy = event.clientY - pointerStart.y;
+        if (!pointerStart.moved && Math.hypot(dx, dy) < 5) return;
+        pointerStart.moved = true;
+        wasDragged = true;
+        const left = Math.max(8, Math.min(window.innerWidth - openButton.offsetWidth - 8, pointerStart.left + dx));
+        const top = Math.max(8, Math.min(window.innerHeight - openButton.offsetHeight - 8, pointerStart.top + dy));
+        openButton.style.left = left + "px";
+        openButton.style.top = top + "px";
+        openButton.style.right = "auto";
+        openButton.style.bottom = "auto";
+        if (popover && !popover.hidden) placePopover();
+      });
+      const finishDrag = () => {
+        if (!pointerStart) return;
+        if (pointerStart.moved) {
+          storage.set("ambientFabPosition", { left: openButton.style.left, top: openButton.style.top });
+          window.setTimeout(() => { wasDragged = false; }, 0);
+        }
+        pointerStart = null;
+      };
+      openButton.addEventListener("pointerup", finishDrag);
+      openButton.addEventListener("pointercancel", finishDrag);
+      const savedPosition = storage.get("ambientFabPosition", null);
+      if (savedPosition && savedPosition.left && savedPosition.top) {
+        openButton.style.left = savedPosition.left;
+        openButton.style.top = savedPosition.top;
+        openButton.style.right = "auto";
+        openButton.style.bottom = "auto";
+      }
+      openButton.addEventListener("click", (event) => {
+        if (wasDragged) { event.preventDefault(); event.stopPropagation(); return; }
+        setPopover(popover.hidden);
+      });
+    }
     if (closeButton) closeButton.addEventListener("click", () => setPopover(false));
     document.addEventListener("click", (event) => {
       if (popover && !popover.hidden && !popover.contains(event.target) && !openButton.contains(event.target)) setPopover(false);
@@ -866,6 +923,7 @@
     select.value = ambientSources[savedSound] ? savedSound : "rain";
     audio.volume = Number(volume.value) / 100;
     audio.src = ambientSources[select.value];
+    audio.loop = true;
 
     volume.addEventListener("input", () => {
       audio.volume = Number(volume.value) / 100;
@@ -877,6 +935,7 @@
       const wasPlaying = !audio.paused;
       audio.pause();
       audio.src = ambientSources[select.value];
+      audio.loop = true;
       storage.set("ambientSound", select.value);
       if (wasPlaying) {
         audio.play().catch(() => {
@@ -887,14 +946,8 @@
       }
     });
 
-    if (quranAudio) quranAudio.addEventListener("play", () => audio.pause());
-
     toggle.addEventListener("click", () => {
       if (audio.paused) {
-        if (quranAudio && !quranAudio.paused) {
-          showToast("أوقف تلاوة القرآن أولاً لتشغيل أصوات الطبيعة.");
-          return;
-        }
         audio.play().then(() => {
           toggle.textContent = "Ⅱ إيقاف";
           toggle.setAttribute("aria-pressed", "true");
