@@ -274,7 +274,7 @@
         $("#khatma-start-reading").disabled = false;
         $("#khatma-complete-wird").disabled = true;
       } else {
-        $("#khatma-wird").textContent = "الورد رقم " + plan.day.toLocaleString("ar") + " من " + plan.duration.toLocaleString("ar");
+        $("#khatma-wird").textContent = "الورد رقم " + (previous + 1).toLocaleString("ar") + " من " + plan.duration.toLocaleString("ar");
         $("#khatma-start-reading").disabled = false;
         $("#khatma-complete-wird").disabled = false;
       }
