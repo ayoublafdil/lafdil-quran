@@ -651,13 +651,13 @@
   function initTheme() {
     const dark = storage.get("dark", false);
     document.body.classList.toggle("dark", dark);
-    $("#theme-toggle").textContent = dark ? "☀" : "☾";
+    $("#theme-toggle").textContent = dark ? "الوضع النهاري" : "الوضع الليلي";
     $("#theme-toggle").setAttribute("aria-label", dark ? "تفعيل الوضع النهاري" : "تفعيل الوضع الليلي");
     $("#theme-toggle").addEventListener("click", () => {
       const enabled = !document.body.classList.contains("dark");
       document.body.classList.toggle("dark", enabled);
       storage.set("dark", enabled);
-      $("#theme-toggle").textContent = enabled ? "☀" : "☾";
+      $("#theme-toggle").textContent = enabled ? "الوضع النهاري" : "الوضع الليلي";
       $("#theme-toggle").setAttribute("aria-label", enabled ? "تفعيل الوضع النهاري" : "تفعيل الوضع الليلي");
     });
   }
@@ -677,7 +677,7 @@
       document.body.classList.toggle("auth-locked", !active);
       if (authScreen) authScreen.hidden = active;
       if (nameNode) nameNode.textContent = active ? session.name : "زائر";
-      if (avatarNode) avatarNode.textContent = active ? session.name.trim().charAt(0) : "ز";
+      if (avatarNode) avatarNode.textContent = "م";
     };
 
     const saved = storage.get("authSession", null);
