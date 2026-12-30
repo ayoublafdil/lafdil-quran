@@ -484,3 +484,35 @@ body.dark .poet-button:hover,body.dark .poet-button.active{
   .poem-verse-card{padding:11px 9px}
   .poem-hemistich{font-size:20px}
 }
+
+
+/* ترويسة مختصرة وقائمة الحساب */
+.topbar{min-height:58px;padding-top:7px;padding-bottom:7px;gap:12px}
+.brand{font-size:22px;letter-spacing:.4px}
+.brand strong{font-size:22px;line-height:1.2}
+.top-actions{gap:10px}
+.account-menu-wrap{position:relative;display:flex;align-items:center}
+.account-menu-toggle{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--gold-soft);border-radius:50%;background:var(--surface);color:var(--green);cursor:pointer}
+.account-menu-toggle .auth-avatar{width:30px;height:30px;background:var(--green);color:#fff;font-size:14px}
+.account-menu{position:absolute;top:calc(100% + 10px);inset-inline-end:0;z-index:70;width:min(245px,calc(100vw - 28px));padding:10px;background:var(--surface);border:1px solid var(--gold-soft);box-shadow:0 16px 38px rgba(20,35,25,.18)}
+.account-menu[hidden]{display:none!important}
+.account-menu-user{display:flex;flex-direction:column;gap:2px;padding:9px 10px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.account-menu-user strong{font-size:13px;color:var(--green)}
+.account-menu-user small{font-size:10px;color:var(--muted)}
+.account-menu-item{display:block;width:100%;padding:10px;border:0;border-radius:9px;background:transparent;color:var(--text);text-align:right;font:inherit;font-size:13px;cursor:pointer}
+.account-menu-item:hover{background:var(--surface-soft,#f2f4ef);color:var(--green)}
+.account-menu-item.danger{color:#a33b3b}
+#theme-toggle{width:100%;height:auto;border:0;border-radius:9px;background:transparent;color:var(--text);font-size:13px;text-align:right;padding:10px}
+#theme-toggle:hover{background:var(--surface-soft,#f2f4ef)}
+#ambient-open{position:static;width:100%;height:auto;padding:10px;border:0;border-radius:9px;background:transparent;color:var(--text);font:inherit;font-size:13px;text-align:right;box-shadow:none;touch-action:auto;cursor:pointer}
+#ambient-open:hover{background:var(--surface-soft,#f2f4ef)}
+@media(max-width:600px){
+  .topbar{min-height:54px;padding:6px 14px}
+  .brand strong{font-size:21px}
+  .top-actions{gap:8px}
+  .points-pill{padding:5px 9px}
+}
+body.dark .account-menu{background:var(--surface);border-color:var(--gold-soft)}
+body.dark .account-menu-item{color:var(--text)}
+body.dark .account-menu-item:hover,body.dark #theme-toggle:hover,body.dark #ambient-open:hover{background:rgba(255,255,255,.07)}
+body.dark .account-menu-user strong{color:var(--green)}
