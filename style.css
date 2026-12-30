@@ -642,3 +642,5 @@ body.mushaf-pages-open{overflow:hidden}
 .mushaf-vector-page .ayahPolygon{cursor:pointer;transition:fill-opacity .15s}
 .mushaf-vector-page .ayahPolygon.on{fill:#d6ad64!important;fill-opacity:.38!important}
 .mushaf-pages-view.paper-night .mushaf-vector-page .ayahPolygon.on{fill:#c79b50!important;fill-opacity:.42!important}
+
+.mushaf-pages-view.chrome-hidden .mushaf-pages-header,.mushaf-pages-view.chrome-hidden .mushaf-pages-footer{display:none}
