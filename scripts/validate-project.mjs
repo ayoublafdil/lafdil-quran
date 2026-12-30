@@ -60,7 +60,7 @@ for (const htmlFile of entrypoints) {
         const icons = Array.isArray(manifest.icons) ? manifest.icons : [];
         const requiredSizes = ["192x192", "512x512"];
         for (const size of requiredSizes) {
-          if (!icons.some(icon => icon.type === "image/png" && (icon.sizes || "").split(/\\s+/).includes(size))) {
+          if (!icons.some(icon => icon.type === "image/png" && (icon.sizes || "").split(/\s+/).includes(size))) {
             fail(`Manifest ${resolved} is missing a PNG icon declared as ${size}.`);
           }
         }
@@ -75,7 +75,7 @@ for (const htmlFile of entrypoints) {
             continue;
           }
           const actualSize = `${bytes.readUInt32BE(16)}x${bytes.readUInt32BE(20)}`;
-          if (!(icon.sizes || "").split(/\\s+/).includes(actualSize)) {
+          if (!(icon.sizes || "").split(/\s+/).includes(actualSize)) {
             fail(`Manifest icon size mismatch for ${iconFile}: declared ${icon.sizes || "none"}, actual ${actualSize}.`);
           }
         }
