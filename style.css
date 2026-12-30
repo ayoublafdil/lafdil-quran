@@ -707,6 +707,7 @@ body.mushaf-pages-open{overflow:hidden}
 
 /* صفحة المكافآت */
 .rewards-page{display:grid;gap:15px}
+.view-panel.rewards-page.active{display:grid}
 .rewards-back-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .rewards-back-button{min-width:104px}
 .rewards-eyebrow{color:var(--gold);font-size:12px;font-weight:800}
