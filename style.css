@@ -259,3 +259,20 @@ body.dark .splash-replay{color:var(--green);background:#26382b}
   .splash-screen,.splash-content,.splash-emblem:after{animation:none!important;transition:none!important}
   .splash-content{opacity:1;transform:none}
 }
+
+
+/* تفكك شاشة البداية إلى شظايا متحركة عند انتهاء العرض */
+.splash-screen.is-leaving{opacity:0;transition:opacity .18s ease}
+.splash-screen.is-leaving .splash-content{opacity:0;filter:blur(3px)}
+.splash-fragments{position:fixed;inset:0;z-index:2147483647;overflow:hidden;pointer-events:none}
+.splash-fragment{position:absolute!important;inset:0!important;display:grid!important;place-items:center!important;min-height:100vh!important;min-height:100dvh!important;overflow:hidden!important;opacity:1;transform:translate3d(0,0,0) rotate(0) scale(1);transform-origin:center;animation:splash-shatter .95s cubic-bezier(.22,.7,.25,1) var(--shard-delay,0ms) forwards!important;will-change:transform,opacity;pointer-events:none}
+.splash-fragment .splash-content{opacity:1!important;transform:none!important;filter:none!important;animation:none!important}
+.splash-fragment .splash-glow{animation:none!important}
+@keyframes splash-shatter{
+  0%{opacity:1;transform:translate3d(0,0,0) rotate(0) scale(1);filter:brightness(1)}
+  22%{opacity:1;filter:brightness(1.35)}
+  100%{opacity:0;transform:translate3d(var(--shard-x),var(--shard-y),0) rotate(var(--shard-rotate)) scale(.12);filter:blur(5px) brightness(1.5)}
+}
+@media(prefers-reduced-motion:reduce){
+  .splash-fragments{display:none!important}
+}
