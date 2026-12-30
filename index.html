@@ -15,9 +15,9 @@
     html,body{margin:0;min-height:100%;background:#071f1c}
     #splash-screen{position:fixed!important;inset:0!important;z-index:2147483647!important;display:grid!important;place-items:center!important;min-height:100vh;min-height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,rgba(42,111,87,.38),transparent 48%),linear-gradient(145deg,#061f1b 0%,#0c3c32 56%,#071f1c 100%);color:#fff}
   </style>
-  <link rel="stylesheet" href="style.css?v=23">
+  <link rel="stylesheet" href="style.css?v=24">
   <script src="poetry-data.js?v=30" defer></script>
-  <script src="script.js?v=27" defer></script>
+  <script src="script.js?v=28" defer></script>
 </head>
 <body class="auth-locked" data-view="reader">
   <section class="auth-screen" id="auth-screen" aria-labelledby="auth-title">
@@ -159,7 +159,9 @@
           <option value="first">إظهار الكلمة الأولى فقط</option>
         </select></label>
         <button class="primary-button" id="start-hifz" type="button">ابدأ المراجعة</button>
+        <form class="search-form hifz-search-form" id="hifz-search-form" role="search"><label class="field"><span>البحث في القرآن</span><input id="hifz-quran-search" type="search" placeholder="كلمة أو عبارة قرآنية" autocomplete="off"></label><button class="secondary-button" type="submit">بحث</button></form>
       </div>
+      <div class="search-results card" id="hifz-search-results" hidden aria-live="polite"></div>
       <div class="hifz-content" id="hifz-content"><div class="empty-state card">اختر السورة ومستوى الإخفاء، ثم ابدأ المراجعة.</div></div>
     </section>
 
