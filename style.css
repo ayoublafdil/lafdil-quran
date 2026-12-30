@@ -54,3 +54,7 @@ body.dark .field input:focus,body.dark .field select:focus{box-shadow:0 0 0 3px 
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+.poem-audio{display:block;width:100%;margin:14px 0 4px;accent-color:var(--green)}
+.poem-audio-note{margin:14px 0 4px;padding:10px 12px;border:1px dashed var(--gold-soft);border-radius:10px;color:var(--muted);font-size:12px;background:rgba(166,124,55,.045)}
