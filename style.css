@@ -687,3 +687,19 @@ body.mushaf-pages-open{overflow:hidden}
   .poem-verse-card{padding:11px 12px}
   .poem-hemistich{font-size:1.3rem;line-height:2.4}
 }
+
+
+/* Challenge points, levels and daily reward */
+.challenge-level-card,.challenge-daily-card{margin:0 0 13px;padding:15px 17px;border:1px solid var(--line);border-radius:13px;background:var(--surface);box-shadow:var(--shadow)}
+.challenge-level-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px;font-weight:800}
+.challenge-level-heading strong{color:var(--green);font-size:15px}
+.challenge-level-progress{height:9px;margin:11px 0 7px;overflow:hidden;border-radius:20px;background:var(--line)}
+.challenge-level-progress span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--green),var(--gold));transition:width .35s ease}
+.challenge-level-caption{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:10px}
+.challenge-daily-card p{margin:7px 0 0;color:var(--muted);font-size:12px;line-height:1.8}
+.challenge-daily-card>small{color:var(--green);font-size:11px;font-weight:700}
+.points-earned{animation:points-pop .42s ease}
+.level-up{animation:level-celebrate .65s ease}
+@keyframes points-pop{0%{transform:scale(1)}45%{transform:scale(1.13)}100%{transform:scale(1)}}
+@keyframes level-celebrate{0%{transform:translateY(0);box-shadow:var(--shadow)}35%{transform:translateY(-3px);box-shadow:0 0 0 4px rgba(215,182,111,.24)}100%{transform:translateY(0);box-shadow:var(--shadow)}}
+@media(prefers-reduced-motion:reduce){.points-earned,.level-up{animation:none!important}.challenge-level-progress span{transition:none}}
