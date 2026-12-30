@@ -366,7 +366,7 @@
   let quranSearchResults = [];
   let quranSearchShown = 20;
   function normalizeQuranSearch(value) {
-    return String(value || "").normalize("NFD").replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\uFEFF\u200f\u200e]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[۞۩۝،؛؟!.,:()]/g, " ").replace(/\s+/g, " ").trim();
+    return String(value || "").normalize("NFD").replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\uFEFF\u200f\u200e]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/الصلوه/g, "الصلاه").replace(/صلوه/g, "صلاه").replace(/الزكوه/g, "الزكاه").replace(/زكوه/g, "زكاه").replace(/الحيوه/g, "الحياه").replace(/حيوه/g, "حياه").replace(/الربوا/g, "الربا").replace(/ربوا/g, "ربا").replace(/[۞۩۝،؛؟!.,:()]/g, " ").replace(/\s+/g, " ").trim();
   }
   function normalizedSearchMap(value) {
     const chars=Array.from(String(value||"")); let normalized=""; const map=[];
