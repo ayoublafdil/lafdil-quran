@@ -41,6 +41,7 @@
     audioUrl: "",
     searchTimer: null,
     poemIndex: 0,
+    khatma: storage.get("khatma", null),
     audioRequestId: 0
   };
 
@@ -117,6 +118,147 @@
     };
     storage.set("position", position);
     $("#last-position-label").textContent = (position.name || "").replace(/^سورة\s*/, "") + " · آية " + position.ayah;
+  }
+
+  const QURAN_TOTAL_AYAHS = 6236;
+
+  function localDateKey(date = new Date()) {
+    return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+  }
+
+  function dateDistance(from, to) {
+    const start = new Date(from + "T00:00:00Z").getTime();
+    const end = new Date(to + "T00:00:00Z").getTime();
+    return Math.max(0, Math.round((end - start) / 86400000));
+  }
+
+  function khatmaPlan() {
+    const plan = state.khatma;
+    if (!plan || !plan.startDate) return null;
+    const today = localDateKey();
+    const elapsed = dateDistance(plan.startDate, today);
+    const completed = Math.max(0, Math.min(QURAN_TOTAL_AYAHS, Number(plan.completedAyahs) || 0));
+    const remaining = QURAN_TOTAL_AYAHS - completed;
+    const duration = Math.max(1, Number(plan.duration) || 30);
+    let remainingDays = Math.max(1, duration - elapsed);
+    if (elapsed >= duration && remaining > 0) {
+      const normalDaily = Math.max(1, Math.ceil(QURAN_TOTAL_AYAHS / duration));
+      remainingDays = Math.max(1, Math.ceil(remaining / normalDaily));
+    }
+    const count = remaining > 0 ? Math.ceil(remaining / remainingDays) : 0;
+    return {
+      today, elapsed, day: elapsed + 1, completed, remaining,
+      start: completed + 1, end: Math.min(QURAN_TOTAL_AYAHS, completed + count),
+      doneToday: plan.lastDoneDate === today,
+      duration
+    };
+  }
+
+  function globalAyahPosition(globalNumber) {
+    let remaining = Math.max(1, Math.min(QURAN_TOTAL_AYAHS, Number(globalNumber) || 1));
+    for (const surah of state.surahs) {
+      if (remaining <= surah.numberOfAyahs) return { surah: surah.number, ayah: remaining };
+      remaining -= surah.numberOfAyahs;
+    }
+    return { surah: 114, ayah: 6 };
+  }
+
+  function describeGlobalAyah(globalNumber) {
+    const position = globalAyahPosition(globalNumber);
+    const surah = state.surahs.find((item) => item.number === position.surah);
+    const name = surah ? surah.name.replace(/^سورة\s*/, "") : "السورة";
+    return name + " · آية " + position.ayah;
+  }
+
+  function renderKhatma() {
+    const plan = khatmaPlan();
+    const setup = $("#khatma-setup");
+    const actions = $("#khatma-actions");
+    const stats = $("#khatma-stats");
+    const fill = $("#khatma-progress-fill");
+    const progress = $("#khatma-progress");
+    if (!plan) {
+      setup.hidden = false;
+      actions.hidden = true;
+      stats.hidden = true;
+      $("#khatma-progress-label").textContent = "لم تبدأ الختمة بعد";
+      $("#khatma-progress-percent").textContent = "0%";
+      $("#khatma-wird").textContent = "اختر المدة المناسبة لك، وابدأ رحلتك.";
+      fill.style.width = "0%";
+      progress.setAttribute("aria-valuenow", "0");
+      return;
+    }
+    const percent = Math.round((plan.completed / QURAN_TOTAL_AYAHS) * 1000) / 10;
+    setup.hidden = true;
+    actions.hidden = false;
+    stats.hidden = false;
+    $("#khatma-progress-label").textContent = "أتممت " + plan.completed.toLocaleString("ar") + " من " + QURAN_TOTAL_AYAHS.toLocaleString("ar") + " آية";
+    $("#khatma-progress-percent").textContent = percent + "%";
+    fill.style.width = percent + "%";
+    progress.setAttribute("aria-valuenow", String(percent));
+    $("#khatma-day").textContent = plan.day.toLocaleString("ar");
+    $("#khatma-streak").textContent = String(Number(state.khatma.streak) || 0).toLocaleString("ar");
+    $("#khatma-duration-label").textContent = plan.duration + " يوماً";
+    if (plan.completed >= QURAN_TOTAL_AYAHS) {
+      $("#khatma-wird").textContent = "أتممت ختم القرآن الكريم. تقبّل الله منك.";
+      $("#khatma-start-reading").disabled = true;
+      $("#khatma-complete-wird").disabled = true;
+    } else if (plan.doneToday) {
+      $("#khatma-wird").textContent = "أتممت ورد اليوم. بارك الله في وقتك، نلتقي غداً.";
+      $("#khatma-start-reading").disabled = false;
+      $("#khatma-complete-wird").disabled = true;
+    } else {
+      $("#khatma-wird").textContent = "ورد اليوم: من " + describeGlobalAyah(plan.start) + " إلى " + describeGlobalAyah(plan.end) + " — قُسّم المتبقي على الأيام القادمة.";
+      $("#khatma-start-reading").disabled = false;
+      $("#khatma-complete-wird").disabled = false;
+    }
+  }
+
+  function createKhatma() {
+    const selected = $("#khatma-duration").value;
+    const duration = selected === "custom" ? Number($("#khatma-custom-days").value) : Number(selected);
+    if (!Number.isInteger(duration) || duration < 1 || duration > 3650) {
+      showToast("اختر مدة صحيحة من يوم واحد إلى 3650 يوماً.");
+      return;
+    }
+    state.khatma = {
+      startDate: localDateKey(),
+      duration,
+      completedAyahs: 0,
+      streak: 0,
+      lastDoneDate: null,
+      completed: false
+    };
+    storage.set("khatma", state.khatma);
+    renderKhatma();
+    showToast("بدأت ختمتك. جعلها الله رحلة مباركة.");
+  }
+
+  function startKhatmaReading() {
+    const plan = khatmaPlan();
+    if (!plan || plan.completed >= QURAN_TOTAL_AYAHS) return;
+    const saved = storage.get("position", null);
+    const target = saved && saved.surah && saved.ayah
+      ? { surah: Number(saved.surah), ayah: Number(saved.ayah) }
+      : globalAyahPosition(plan.start);
+    switchView("reader");
+    loadSurah(target.surah, target.ayah);
+  }
+
+  function completeKhatmaWird() {
+    const plan = khatmaPlan();
+    if (!plan || plan.doneToday || plan.completed >= QURAN_TOTAL_AYAHS) return;
+    const yesterday = new Date(plan.today + "T00:00:00");
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yesterdayKey = localDateKey(yesterday);
+    const previousStreak = Number(state.khatma.streak) || 0;
+    state.khatma.completedAyahs = plan.end;
+    state.khatma.streak = state.khatma.lastDoneDate === yesterdayKey ? previousStreak + 1 : 1;
+    state.khatma.lastDoneDate = plan.today;
+    state.khatma.completed = plan.end >= QURAN_TOTAL_AYAHS;
+    storage.set("khatma", state.khatma);
+    renderKhatma();
+    showToast(state.khatma.completed ? "أتممت ختمتك، تقبّل الله منك." : "تقبّل الله وردك. أحسنت.");
   }
 
   function highlightCurrent(scroll) {
@@ -1070,6 +1212,13 @@
       switchView(button.dataset.view);
     });
 
+    $("#khatma-duration").addEventListener("change", (event) => {
+      $("#khatma-custom-field").hidden = event.target.value !== "custom";
+    });
+    $("#khatma-create").addEventListener("click", createKhatma);
+    $("#khatma-start-reading").addEventListener("click", startKhatmaReading);
+    $("#khatma-complete-wird").addEventListener("click", completeKhatmaWird);
+
     $("#surah-select").addEventListener("change", (event) => loadSurah(Number(event.target.value), 1));
     $("#quran-search-form").addEventListener("submit", searchQuran);
 
@@ -1175,6 +1324,7 @@
     renderPoet("المتنبي");
     await loadReciters();
     await initSurahs();
+    renderKhatma();
   }
 
   document.addEventListener("DOMContentLoaded", init);
