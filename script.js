@@ -376,12 +376,12 @@
       .replace(/[۞۩۝]/g, "");
   }
   function normalizeQuranSearch(value) {
-    return String(value || "").split(/[\s،؛؟!.,:()[\]{}"'«»]+/u)
+    return String(value || "").split(/[\s،؛؟!.,:()[\]{}«»]+/u)
       .map(normalizeQuranToken).filter(Boolean).join(" ").trim();
   }
   function normalizedSearchMap(value) {
     const source = String(value || "");
-    const tokenPattern = /[^\s،؛؟!.,:()[\]{}"'«»۞۩۝]+/gu;
+    const tokenPattern = /[^\s،؛؟!.,:()[\]{}«»۞۩۝]+/gu;
     const tokens = [...source.matchAll(tokenPattern)];
     let normalized = "";
     const map = [];
