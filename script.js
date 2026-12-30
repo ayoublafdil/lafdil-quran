@@ -632,9 +632,51 @@
 
   function dismissSplash() {
     const splash = $("#splash-screen");
-    if (!splash) return;
+    if (!splash || splash.dataset.leaving === "true") return;
+    splash.dataset.leaving = "true";
+
+    // Turn the launch screen into small moving shards before removing it.
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const layer = document.createElement("div");
+      layer.className = "splash-fragments";
+      layer.setAttribute("aria-hidden", "true");
+      const columns = 5;
+      const rows = 6;
+
+      for (let row = 0; row < rows; row++) {
+        for (let column = 0; column < columns; column++) {
+          const piece = splash.cloneNode(true);
+          piece.removeAttribute("id");
+          piece.removeAttribute("role");
+          piece.removeAttribute("aria-label");
+          piece.className = "splash-fragment";
+
+          const left = (column / columns) * 100;
+          const right = ((column + 1) / columns) * 100;
+          const top = (row / rows) * 100;
+          const bottom = ((row + 1) / rows) * 100;
+          const cut = 1.2;
+          piece.style.clipPath = "polygon(" +
+            left + "% " + (top + cut) + "%," +
+            (right - cut) + "% " + top + "%," +
+            right + "% " + (bottom - cut) + "%," +
+            (left + cut) + "% " + bottom + "%)";
+          const centerX = (column + 0.5) / columns - 0.5;
+          const centerY = (row + 0.5) / rows - 0.5;
+          const distance = 90 + Math.random() * 170;
+          piece.style.setProperty("--shard-x", (centerX * distance * 2 + (Math.random() - .5) * 65) + "px");
+          piece.style.setProperty("--shard-y", (centerY * distance * 2 + 55 + Math.random() * 110) + "px");
+          piece.style.setProperty("--shard-rotate", ((Math.random() - .5) * 42) + "deg");
+          piece.style.setProperty("--shard-delay", (Math.random() * 180) + "ms");
+          layer.append(piece);
+        }
+      }
+      document.body.append(layer);
+      window.setTimeout(() => layer.remove(), 1450);
+    }
+
     splash.classList.add("is-leaving");
-    window.setTimeout(() => splash.remove(), 650);
+    window.setTimeout(() => splash.remove(), 700);
   }
 
   function showSplash() {
