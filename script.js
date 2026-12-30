@@ -325,6 +325,7 @@
   function completeKhatmaWird() {
     const plan = khatmaPlan();
     if (!plan || plan.doneToday || plan.completed >= QURAN_TOTAL_AYAHS) return;
+    if (!window.confirm("هل أتممت قراءة الورد الحالي؟ سيتم حفظ تقدمك والانتقال إلى الورد التالي.")) return;
     const yesterday = new Date(plan.today + "T00:00:00");
     yesterday.setDate(yesterday.getDate() - 1);
     const yesterdayKey = localDateKey(yesterday);
@@ -1489,7 +1490,6 @@
     renderPoet("المتنبي");
     await loadReciters();
     await initSurahs();
-    renderKhatma();
   }
 
   document.addEventListener("DOMContentLoaded", init);
