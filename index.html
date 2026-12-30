@@ -287,5 +287,14 @@
   </aside>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <footer class="site-footer"><strong>أثَر</strong><span>اللهم اجعل القرآن ربيع قلوبنا ونور صدورنا.</span></footer>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {
+          // The app remains usable online if offline support is unavailable.
+        });
+      });
+    }
+  </script>
 </body>
 </html>
