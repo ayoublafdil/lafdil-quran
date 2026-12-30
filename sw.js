@@ -1,5 +1,19 @@
-const C='hifz-v9';
-const F=['./','index.html','mushaf.html','mushaf.css','mushaf.js','manifest.json','icon-192.png','icon-512.png'];
+const C='hifz-v10';
+const F=[
+  './',
+  'index.html',
+  'style.css?v=29',
+  'script.js?v=40',
+  'poetry-data.js?v=30',
+  'mushaf-pages.js?v=7',
+  'mushaf.html',
+  'mushaf.css',
+  'mushaf.js',
+  'manifest.json?v=2',
+  'icon.svg?v=2',
+  'icon-192.png',
+  'icon-512.png'
+];
 const MUSHAF_HOST='cdn.quran.ws';
 const MUSHAF_PATH='/svg/pages/v2.0.0/hafs-kfqc-1441/';
 
@@ -30,7 +44,7 @@ self.addEventListener('fetch',event=>{
         if(response.ok || response.type==='opaque') await cache.put(request,response.clone());
         return response;
       }catch(error){
-        return cached || new Response('هذه الصفحة غير متاحة دون اتصال. افتحها مرة واحدة أثناء الاتصال بالإنترنت.',{
+        return new Response('هذه الصفحة غير متاحة دون اتصال. افتحها مرة واحدة أثناء الاتصال بالإنترنت.',{
           status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}
         });
       }
