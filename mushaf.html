@@ -68,5 +68,12 @@
       <p class="dialog-note">سيتم حفظ آخر صفحة تفتحها تلقائياً على هذا الجهاز.</p>
     </section>
   </div>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+    });
+  }
+</script>
 </body>
 </html>
