@@ -15,9 +15,9 @@
     html,body{margin:0;min-height:100%;background:#071f1c}
     #splash-screen{position:fixed!important;inset:0!important;z-index:2147483647!important;display:grid!important;place-items:center!important;min-height:100vh;min-height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,rgba(42,111,87,.38),transparent 48%),linear-gradient(145deg,#061f1b 0%,#0c3c32 56%,#071f1c 100%);color:#fff}
   </style>
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
   <script src="poetry-data.js?v=30" defer></script>
-  <script src="script.js?v=16" defer></script>
+  <script src="script.js?v=17" defer></script>
 </head>
 <body>
   <div class="splash-screen" id="splash-screen" role="status" aria-label="مرحباً بك في أثَر">
@@ -61,6 +61,19 @@
         <span><small>متابعة القراءة</small><strong id="last-position-label">لم تبدأ القراءة بعد</strong></span>
       </button>
     </section>
+
+    <section class="ambient-panel card" aria-label="أصوات الطبيعة الهادئة">
+      <div class="ambient-intro"><span class="ambient-icon" aria-hidden="true">♫</span><div><strong>أجواء هادئة</strong><small>أصوات طبيعية اختيارية أثناء التصفح</small></div></div>
+      <label class="ambient-choice"><span>الصوت</span><select id="ambient-select">
+        <option value="rain">مطر هادئ</option>
+        <option value="birds">زقزقة الطيور</option>
+      </select></label>
+      <button class="ambient-toggle" id="ambient-toggle" type="button" aria-pressed="false">▶ تشغيل</button>
+      <label class="ambient-volume"><span>مستوى الصوت</span><input id="ambient-volume" type="range" min="0" max="100" value="18"><output id="ambient-volume-value">18%</output></label>
+      <audio id="ambient-audio" preload="none" loop></audio>
+      <small class="ambient-credit">مصادر الصوت: <a href="https://commons.wikimedia.org/wiki/File:Sound_of_light_rainfall.ogg" target="_blank" rel="noopener">المطر</a> · <a href="https://commons.wikimedia.org/wiki/File:Bird_singing.ogg" target="_blank" rel="noopener">الطيور</a></small>
+    </section>
+
 
     <section class="view-panel active" id="view-reader" aria-labelledby="reader-heading">
       <h2 class="visually-hidden" id="reader-heading">قراءة القرآن الكريم</h2>
