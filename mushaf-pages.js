@@ -10,6 +10,7 @@
   let touchStart = null;
   let longPressTimer = null;
   let longPressTriggered = false;
+  let pendingSelection = null;
   const pageName = (n) => String(n).padStart(3, "0");
   const savedBookmark = () => Number(localStorage.getItem("athar:mushaf-bookmark")) || 0;
 
@@ -54,7 +55,15 @@
     imported.setAttribute("aria-label", "صفحة " + pageNumber + " من مصحف المدينة");
     imported.classList.add("mushaf-vector-page");
     root.append(imported);
-    const firstAyah = imported.querySelector(".ayahPolygon");
+    const polygons = [...imported.querySelectorAll(".ayahPolygon")];
+    const firstAyah = polygons[0];
+    if (pendingSelection) {
+      const match = polygons.find((node) =>
+        Number(node.getAttribute("surah")) === Number(pendingSelection.surah) &&
+        Number(node.getAttribute("ayah")) === Number(pendingSelection.ayah));
+      if (match) match.classList.add("on");
+      pendingSelection = null;
+    }
     return Number(firstAyah?.getAttribute("surah")) || 1;
   }
   async function showPage(n) {
@@ -97,6 +106,11 @@
     document.body.classList.remove("mushaf-pages-open");
   }
 
+  window.openMushafPage = (pageNumber, selection) => {
+    if (selection) pendingSelection = selection;
+    page = Math.max(1, Math.min(604, Number(pageNumber) || page));
+    open();
+  };
   $("mushaf-open").addEventListener("click", open);
   $("mushaf-pages-back").addEventListener("click", close);
   $("mushaf-pages-prev").addEventListener("click", () => showPage(page - 1));
