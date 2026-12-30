@@ -24,7 +24,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .nav-link{border:0;background:transparent;color:var(--muted);padding:9px 14px;border-radius:10px;font-weight:700;white-space:nowrap;transition:.2s}
 .nav-link:hover,.nav-link.active{background:#eaf0e9;color:var(--green)}
 .top-actions{display:flex;align-items:center;gap:9px}
-.points-pill{display:flex;align-items:center;gap:5px;padding:6px 11px;border:1px solid var(--gold-soft);border-radius:30px;background:#fffaf0;color:var(--green);font-size:13px}
+.points-pill{display:flex;align-items:center;gap:5px;padding:6px 11px;border:1px solid var(--gold-soft);border-radius:30px;background:#fffaf0;color:var(--green);font-size:13px;cursor:pointer;font-family:inherit;line-height:1.5;transition:transform .18s,box-shadow .18s}.points-pill:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(166,124,55,.16)}
 .points-pill>span{color:var(--gold);font-size:17px}.points-pill small{font-size:10px;color:var(--muted)}
 .icon-button,.menu-toggle{width:39px;height:39px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--green);font-size:20px}
 .menu-toggle{display:none;border-radius:10px}
@@ -703,3 +703,38 @@ body.mushaf-pages-open{overflow:hidden}
 @keyframes points-pop{0%{transform:scale(1)}45%{transform:scale(1.13)}100%{transform:scale(1)}}
 @keyframes level-celebrate{0%{transform:translateY(0);box-shadow:var(--shadow)}35%{transform:translateY(-3px);box-shadow:0 0 0 4px rgba(215,182,111,.24)}100%{transform:translateY(0);box-shadow:var(--shadow)}}
 @media(prefers-reduced-motion:reduce){.points-earned,.level-up{animation:none!important}.challenge-level-progress span{transition:none}}
+
+
+/* صفحة المكافآت */
+.rewards-page{display:grid;gap:15px}
+.rewards-back-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rewards-back-button{min-width:104px}
+.rewards-eyebrow{color:var(--gold);font-size:12px;font-weight:800}
+.rewards-total-card{display:grid;justify-items:center;gap:3px;padding:23px 16px;background:linear-gradient(135deg,var(--surface-soft),var(--surface));border-color:var(--gold-soft)}
+.rewards-card-label{color:var(--muted);font-size:13px;font-weight:700}
+.rewards-total-card strong{color:var(--green);font-size:clamp(38px,8vw,54px);font-weight:900;line-height:1.25;font-variant-numeric:tabular-nums}
+.rewards-total-card small{color:var(--muted);font-size:11px}
+.rewards-level-card,.rewards-daily-card{padding:17px}
+.rewards-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.rewards-section-heading h3{margin:0;color:var(--ink);font-size:16px;font-weight:900}
+.rewards-section-heading>strong{color:var(--green);font-size:15px}
+.rewards-section-heading>small{color:var(--muted);font-size:11px}
+.rewards-progress-track{height:10px;overflow:hidden;border-radius:20px;background:var(--line)}
+.rewards-progress-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--green),var(--gold));transition:width .35s ease}
+.rewards-progress-caption{display:flex;justify-content:space-between;gap:10px;margin-top:8px;color:var(--muted);font-size:11px}
+.rewards-daily-card p{margin:0 0 12px;color:var(--muted);font-size:12px}
+.rewards-daily-card>small{display:block;margin-top:9px;color:var(--muted);font-size:11px}
+.rewards-badges-section{display:grid;gap:11px}
+.rewards-badges-section>.rewards-section-heading{margin:0 2px}
+.rewards-badges-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rewards-badge-card{display:flex;align-items:center;gap:10px;min-width:0;padding:13px}
+.rewards-badge-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:var(--surface-soft);color:var(--gold);font-size:23px}
+.rewards-badge-copy{display:grid;gap:3px;min-width:0}
+.rewards-badge-copy strong{color:var(--ink);font-size:13px}
+.rewards-badge-copy small{color:var(--muted);font-size:10px;line-height:1.6}
+.rewards-badge-status{flex:0 0 auto;margin-inline-start:auto;color:var(--green);font-size:17px}
+.rewards-badge-card.is-locked{filter:grayscale(1);opacity:.68;background:var(--surface-soft)}
+.rewards-badge-card.is-locked .rewards-badge-icon{background:var(--line);color:var(--muted)}
+.rewards-badge-card.is-locked .rewards-badge-status{font-size:14px}
+body.dark .rewards-total-card{background:linear-gradient(135deg,#223328,#1b2a20)}
+@media(max-width:700px){.rewards-badges-grid{grid-template-columns:1fr}.rewards-badge-card{padding:12px}.rewards-progress-caption{font-size:10px}}
