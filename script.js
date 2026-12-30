@@ -76,7 +76,8 @@
   }
 
   function switchView(name) {
-    $$(".view-panel").forEach((panel) => {
+    $("#audio-player").hidden = name !== "reader";
+    $(".view-panel").forEach((panel) => {
       const active = panel.id === "view-" + name;
       panel.classList.toggle("active", active);
       panel.hidden = !active;
