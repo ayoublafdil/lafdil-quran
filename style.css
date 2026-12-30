@@ -357,3 +357,17 @@ body.auth-locked>.page-backdrop{display:none!important}
 @media(prefers-reduced-motion:reduce){
   .auth-card,.google-signin{transition:none!important}
 }
+
+
+/* شريط تنقل سفلي للهاتف */
+.mobile-bottom-nav{display:none}
+@media(max-width:600px){
+  body{padding-bottom:205px}
+  .mobile-bottom-nav{position:fixed;inset:auto 0 0;z-index:24;display:flex;align-items:center;justify-content:space-around;gap:2px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(255,254,250,.97);backdrop-filter:blur(16px)}
+  .mobile-bottom-nav .nav-link{display:grid;justify-items:center;gap:0;flex:1;padding:4px 2px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:10px}
+  .mobile-bottom-nav .nav-link span{font-size:19px;line-height:1.25}
+  .mobile-bottom-nav .nav-link small{font-size:10px}
+  .mobile-bottom-nav .nav-link.active{background:#eaf0e9;color:var(--green)}
+  .audio-dock{bottom:calc(62px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(155px + env(safe-area-inset-bottom))}
+}
