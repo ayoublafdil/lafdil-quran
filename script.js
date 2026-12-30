@@ -946,8 +946,9 @@
   }
 
   async function init() {
-    // Keep the launch screen visible for four seconds, independently of API loading.
-    window.setTimeout(dismissSplash, 4000);
+    // Show the brand briefly, then reveal the login or the saved app session.
+    window.setTimeout(dismissSplash, 1100);
+    initAuth();
     buildPoetList();
     bindEvents();
     initAmbientAudio();
