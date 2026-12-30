@@ -123,6 +123,10 @@
   $("mushaf-pages-next").addEventListener("click", () => showPage(page + 1));
   $("mushaf-pages-slider").addEventListener("change", (event) => showPage(Number(event.target.value)));
 
+  $("mushaf-page-paper").addEventListener("click", (event) => {
+    if (event.target.closest(".ayahPolygon")) return;
+    view.classList.toggle("chrome-hidden");
+  });
   $("mushaf-page-lines").addEventListener("click", (event) => {
     const polygon = event.target.closest(".ayahPolygon");
     if (!polygon) return;
