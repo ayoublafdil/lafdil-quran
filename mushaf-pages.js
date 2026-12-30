@@ -1,6 +1,7 @@
 (() => {
   "use strict";
   const DATA_ROOT = "https://raw.githubusercontent.com/zonetecde/mushaf-layout/refs/heads/v2/mushaf/QPC2/page-";
+  const SVG_ROOT = "https://cdn.quran.ws/svg/pages/v2.0.0/hafs-kfqc-1441/";
   const API_ROOT = "https://api.alquran.cloud/v1";
   const $ = (id) => document.getElementById(id);
   const view = $("mushaf-pages-view");
@@ -30,20 +31,36 @@
     } catch (_) { return "—"; }
   }
 
-  function renderLines(data) {
+  function renderLines(data, svgText) {
     const root = $("mushaf-page-lines");
     root.replaceChildren();
+    const title = data.lines.find((line) => line.type === "surah-header")?.text;
+    $("mushaf-pages-surah").textContent = title || "مصحف المدينة";
+    if (svgText) {
+      const parsed = new DOMParser().parseFromString(svgText, "image/svg+xml");
+      const svg = parsed.documentElement;
+      if (svg && svg.nodeName.toLowerCase() === "svg" && !parsed.querySelector("parsererror")) {
+        svg.querySelectorAll("script,foreignObject").forEach((node) => node.remove());
+        svg.querySelectorAll("*").forEach((node) => {
+          [...node.attributes].forEach((attr) => {
+            if (/^on/i.test(attr.name)) node.removeAttribute(attr.name);
+          });
+        });
+        const imported = document.importNode(svg, true);
+        imported.setAttribute("role", "img");
+        imported.setAttribute("aria-label", "صفحة " + data.page + " من مصحف المدينة");
+        imported.classList.add("mushaf-vector-page");
+        root.append(imported);
+        return;
+      }
+    }
     data.lines.forEach((line) => {
       const node = document.createElement("div");
       node.className = "mushaf-page-line type-" + (line.type || "text");
       node.textContent = line.type === "basmala" ? "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ" : (line.text || "");
-      if (line.type === "surah-header") node.setAttribute("aria-label", line.text || "عنوان السورة");
       root.append(node);
     });
-    const title = data.lines.find((line) => line.type === "surah-header")?.text;
-    $("mushaf-pages-surah").textContent = title || "متابعة السورة";
   }
-
   async function showPage(n) {
     page = Math.max(1, Math.min(604, Number(n) || 1));
     $("mushaf-page-lines").innerHTML = "<p>جارٍ تحميل الصفحة " + page + "…</p>";
@@ -54,10 +71,17 @@
     $("mushaf-pages-bookmark").textContent = savedBookmark() === page ? "★" : "☆";
     localStorage.setItem("athar:mushaf-page", String(page));
     try {
-      const [data, juz] = await Promise.all([getPage(page), getJuz(page)]);
+      const [data, juz, artwork] = await Promise.all([
+        getPage(page),
+        getJuz(page),
+        fetch(SVG_ROOT + pageName(page) + ".svg").then((response) => {
+          if (!response.ok) throw new Error("تعذر تحميل رسم الصفحة");
+          return response.text();
+        }).catch(() => "")
+      ]);
       if (page !== Number($("mushaf-pages-slider").value)) return;
-      renderLines(data);
-      $("mushaf-pages-meta").textContent = "صفحة " + page.toLocaleString("ar") + " · الجزء " + Number(juz).toLocaleString("ar");
+      renderLines(data, artwork);
+      $("mushaf-pages-meta").textContent = "صفحة " + page.toLocaleString("ar") + " · الجزء " + (typeof juz === "number" ? juz.toLocaleString("ar") : juz);
     } catch (error) {
       $("mushaf-page-lines").innerHTML = '<p class="mushaf-pages-error">تعذر تحميل الصفحة. تحقق من الاتصال ثم أعد المحاولة.</p>';
       $("mushaf-pages-meta").textContent = "صفحة " + page.toLocaleString("ar");
@@ -79,6 +103,15 @@
   $("mushaf-pages-prev").addEventListener("click", () => showPage(page - 1));
   $("mushaf-pages-next").addEventListener("click", () => showPage(page + 1));
   $("mushaf-pages-slider").addEventListener("change", (event) => showPage(Number(event.target.value)));
+
+  $("mushaf-page-lines").addEventListener("click", (event) => {
+    const polygon = event.target.closest(".ayahPolygon");
+    if (!polygon) return;
+    $("mushaf-page-lines").querySelectorAll(".ayahPolygon.on").forEach((node) => node.classList.remove("on"));
+    polygon.classList.add("on");
+    const selected = { surah: Number(polygon.getAttribute("surah")), ayah: Number(polygon.getAttribute("ayah")), page };
+    localStorage.setItem("athar:selected-ayah", JSON.stringify(selected));
+  });
   $("mushaf-pages-bookmark").addEventListener("click", () => {
     const next = savedBookmark() === page ? 0 : page;
     localStorage.setItem("athar:mushaf-bookmark", String(next));
